@@ -196,5 +196,9 @@ nav button{min-width:0;padding-left:2px;padding-right:2px}
 .rbtn b{display:block;font-size:16px}.rbtn small{display:block;color:var(--m);font-size:13px;margin-top:4px}
 .rsteps{margin:8px 0 16px;padding-left:20px;color:#d1d1d6;line-height:1.45}
 .rsteps li{margin:8px 0}
+.c180bar{height:10px;background:var(--c2);border-radius:999px;overflow:hidden;margin:8px 0}
+.c180bar i{display:block;height:100%;background:#22c55e}
+.c180checks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.c180checks .chip{min-height:44px}
 textarea{width:100%;background:var(--c2);border:0;color:var(--t);border-radius:12px;padding:12px;font-size:16px;margin:4px 0;font-family:inherit}
 #h50fresh{font-size:14px;line-height:1.4}
