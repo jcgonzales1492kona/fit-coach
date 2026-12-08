@@ -1,6 +1,17 @@
 const $=s=>document.querySelector(s);
 const today=()=>new Date().toLocaleDateString('en-CA');
-const DEF={settings:{kcal:1750,p:145,c:165,f:55,unit:'lb',bar:45,barKg:20,plates:[45,35,25,10,5,2.5,1.25],platesKg:[25,20,15,10,5,2.5,1.25],rest:120},customEx:[],log:{},custom:[],favs:[],recents:[],weights:[],meso:null,sessions:[]};
+/* DAILY_TARGETS_START */
+const DAILY={kcal:1900,p:145,c:195,f:60};
+function applyDailyTargets(state){if(!state||typeof state!=='object')return false;
+ const g=state.settings||(state.settings={});
+ const log=JSON.stringify(state.log||null),weights=JSON.stringify(state.weights||null),c180=JSON.stringify(state.c180||null),h50=JSON.stringify(state.holiday50||null);
+ let changed=false;
+ if(!state.tgt1750){Object.assign(g,{kcal:1750,p:145,c:165,f:55});state.tgt1750=1;changed=true}
+ if(!state.tgt1900){Object.assign(g,DAILY);state.tgt1900=1;changed=true}
+ if(JSON.stringify(state.log||null)!==log||JSON.stringify(state.weights||null)!==weights||JSON.stringify(state.c180||null)!==c180||JSON.stringify(state.holiday50||null)!==h50)return false;
+ return changed}
+/* DAILY_TARGETS_END */
+const DEF={settings:{...DAILY,unit:'lb',bar:45,barKg:20,plates:[45,35,25,10,5,2.5,1.25],platesKg:[25,20,15,10,5,2.5,1.25],rest:120},customEx:[],log:{},custom:[],favs:[],recents:[],weights:[],meso:null,sessions:[]};
 const KEY='fit',BAK='fit-bak';let LOAD_NOTE='',NEED_RESTORE=false;
 function readLS(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function loadState(){const raw=readLS(KEY);
@@ -9,7 +20,8 @@ function loadState(){const raw=readLS(KEY);
  const b=readLS(BAK);if(b){try{const o=JSON.parse(b);if(o&&o.data){LOAD_NOTE||=(raw?'':'Main data was missing; ')+'restored from on-device backup ('+new Date(o.t).toLocaleString()+').';return o.data}}catch(e){}}
  NEED_RESTORE=true;return {}}
 let S=Object.assign(structuredClone(DEF),loadState());
-{const g=S.settings;if(!S.tgt1750){Object.assign(g,{kcal:1750,p:145,c:165,f:55});S.tgt1750=1}S.customEx||=[];g.bar??=45;g.barKg??=20;g.plates??=[45,35,25,10,5,2.5,1.25];g.platesKg??=[25,20,15,10,5,2.5,1.25];g.rest??=120;if(g.tdee===undefined){g.tdee=2200;g.tdeeSrc='coach'}S.active??=null;if(S.meso&&S.meso.program&&!S.myPlan)S.myPlan={name:S.meso.split,schedule:S.meso.schedule,days:structuredClone(S.meso.plan)}}
+let MIGRATE_SAVE=false;
+{const g=S.settings;if(applyDailyTargets(S))MIGRATE_SAVE=true;S.customEx||=[];g.bar??=45;g.barKg??=20;g.plates??=[45,35,25,10,5,2.5,1.25];g.platesKg??=[25,20,15,10,5,2.5,1.25];g.rest??=120;if(g.tdee===undefined){g.tdee=2200;g.tdeeSrc='coach'}S.active??=null;if(S.meso&&S.meso.program&&!S.myPlan)S.myPlan={name:S.meso.split,schedule:S.meso.schedule,days:structuredClone(S.meso.plan)}}
 const LIB=()=>{const seen=new Set(EXERCISES.map(e=>e.name));return[...EXERCISES,...planEx().filter(e=>!seen.has(e.name)&&seen.add(e.name)),...S.customEx]};
 const COARSE={chest:['Chest','Front Delts','Triceps'],back:['Lats','Upper Back','Biceps'],shoulders:['Side Delts','Front Delts'],biceps:['Biceps','Forearms'],triceps:['Triceps'],quads:['Quads','Glutes'],hamstrings:['Hamstrings','Glutes'],glutes:['Glutes','Hamstrings'],calves:['Calves'],abs:['Abs']};
 const musOf=e=>e.muscles||COARSE[e.muscle]||[e.muscle];
@@ -53,6 +65,7 @@ function holidaySaved(o){const h=o&&o.holiday50;if(!h||typeof h!=='object')retur
  return Object.keys(days).some(k=>{const d=days[k];return d&&(d.note||d.train||d.steps!=null||d.privateNote||d.context||(d.checks&&(d.checks.move||d.checks.workout||d.checks.reflect)))})||Object.keys(weeks).some(k=>{const w=weeks[k];return w&&(w.habits||w.obstacle||w.adjust)})||(h.flex&&h.flex.length)||!!h.enrolled||!!h.moveLabel||!!(h.steps&&(h.steps.baseline!=null||h.steps.goal!=null))}
 let bakTimer=null;
 function save(){const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){toast('Could not save. Storage full or blocked. Export a backup.')}clearTimeout(bakTimer);bakTimer=setTimeout(()=>backupNow(j),1500)}
+if(MIGRATE_SAVE)save();
 function backupNow(j=JSON.stringify(S)){if(!hasData(S)&&!readLS(BAK))return;const t=Date.now();try{localStorage.setItem(BAK,JSON.stringify({t,data:S}))}catch(e){}
  idb(db=>{const tx=db.transaction('kv','readwrite'),st=tx.objectStore('kv');st.put({t,data:j},'latest');st.put({t,data:j},'day-'+today());
   st.getAllKeys().onsuccess=e=>{const days=e.target.result.filter(k=>String(k).startsWith('day-')).sort();days.slice(0,-7).forEach(k=>st.delete(k))}});

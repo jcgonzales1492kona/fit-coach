@@ -43,7 +43,9 @@ function c180Summary(state,iso,asOf){const day=(c180Read(state).days||{})[iso]||
  const weight=cur?cur.w+' '+unit+' ('+signed+', 7-day avg '+(avg==null?'-':avg+' '+unit)+')':'-';
  const sleep=(day.sleepH==null&&day.sleepM==null)?'-':c180Dash(day.sleepH)+' hr '+c180Dash(day.sleepM)+' min';
  const xmas=c180Christmas(state&&state.weights,iso,unit);
- return {num,weight,steps:day.steps==null?'-':String(day.steps),sleep,rules,yesterday:day.yesterday||'',lesson:day.lesson||'',streak:streak.cur,togo:prog.togo,unit,xmas:xmas.line}}
+ const sg=state&&state.settings||{},tn=v=>isFinite(+v)?String(Math.round(+v)):'-';
+ const target=tn(sg.kcal)+' kcal | P'+tn(sg.p)+' C'+tn(sg.c)+' F'+tn(sg.f);
+ return {num,weight,steps:day.steps==null?'-':String(day.steps),sleep,rules,yesterday:day.yesterday||'',lesson:day.lesson||'',streak:streak.cur,togo:prog.togo,unit,xmas:xmas.line,target}}
 function c180WeightRows(weights){const map={};(weights||[]).forEach(x=>{if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x.d||'')||!(+x.w>0))return;map[x.d]=+x.w});
  return Object.keys(map).sort().map(d=>({d,w:Math.round(map[d]*10)/10}))}
 function c180StartWeight(weights){const rows=c180WeightRows(weights),on=rows.filter(x=>x.d>=C180_START);
@@ -111,6 +113,7 @@ function c180Card(sum,unit){const mark=(on,label)=>`<li class="${on?'':'off'}"><
  const togo=sum.togo==null?'-':sum.togo+' '+unit;
  return `<article class="card" id="c180sum">
  <p class="c180lead">Day ${sum.num==null?'-':sum.num} of no alcohol, no ice cream, no protein bars, no energy drinks until 180 lb</p>
+ <p><b>Daily target:</b> ${esc(sum.target||'-')}</p>
  <p><b>Weight:</b> ${esc(sum.weight)}</p>
  <p><b>Steps yesterday:</b> ${esc(sum.steps)}</p>
  <p><b>Sleep:</b> ${esc(sum.sleep)}</p>
