@@ -16,7 +16,23 @@ function c180RulesOf(day){const r=day&&day.rules||{};return {alc:!!r.alc,ice:!!r
 function c180Complete(day){const r=c180RulesOf(day);return r.alc&&r.ice&&r.bar&&r.nrg}
 function c180Saved(o){const c=o&&o.c180;if(!c||typeof c!=='object'||!c.days)return false;
  return Object.keys(c.days).some(k=>{const d=c.days[k];if(!d)return false;const r=d.rules||{};
-  return !!(d.note||d.steps!=null||d.sleepH!=null||d.sleepM!=null||r.alc||r.ice||r.bar||r.nrg)})}
+  return !!(d.note||d.lesson||d.yesterday||d.steps!=null||d.sleepH!=null||d.sleepM!=null||r.alc||r.ice||r.bar||r.nrg)})}
+function c180MigrateNotes(state){const c=state&&state.c180;if(!c||!c.days)return false;let changed=false;
+ Object.keys(c.days).forEach(k=>{const d=c.days[k];if(!d||d.note==null||String(d.note).trim()==='')return;
+  const n=String(d.note).trim();if(!d.lesson)d.lesson=n;else if(d.lesson!==n&&!String(d.lesson).includes(n))d.lesson=String(d.lesson)+' '+n;
+  delete d.note;changed=true});return changed}
+function c180Dash(v){return v==null||v===''?'-':String(v)}
+function c180Delta(weights,iso){const rows=c180WeightRows(weights),cur=rows.find(x=>x.d===iso);if(!cur)return null;
+ const prev=rows.filter(x=>x.d<iso).pop();if(!prev)return null;return Math.round((cur.w-prev.w)*10)/10}
+function c180AvgOn(iso){if(typeof wMA!=='function')return null;const hit=wMA().filter(x=>x.d===iso);return hit.length?Math.round(hit[hit.length-1].ma*10)/10:null}
+function c180Summary(state,iso,asOf){const day=(c180Read(state).days||{})[iso]||{},rules=c180RulesOf(day);
+ const rows=c180WeightRows(state&&state.weights),cur=rows.find(x=>x.d===iso),unit=(state&&state.settings&&state.settings.unit)||'lb';
+ const delta=c180Delta(state&&state.weights,iso),avg=c180AvgOn(iso),num=c180DayNum(iso);
+ const prog=c180Progress(state&&state.weights,iso),streak=c180Streak(c180Read(state).days,asOf&&asOf>=C180_START?asOf:null);
+ const signed=delta==null?'-':(delta>0?'+':'')+delta+' '+unit;
+ const weight=cur?cur.w+' '+unit+' ('+signed+', 7-day avg '+(avg==null?'-':avg+' '+unit)+')':'-';
+ const sleep=(day.sleepH==null&&day.sleepM==null)?'-':c180Dash(day.sleepH)+' hr '+c180Dash(day.sleepM)+' min';
+ return {num,weight,steps:day.steps==null?'-':String(day.steps),sleep,rules,yesterday:day.yesterday||'',lesson:day.lesson||'',streak:streak.cur,togo:prog.togo,unit}}
 function c180WeightRows(weights){const map={};(weights||[]).forEach(x=>{if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x.d||'')||!(+x.w>0))return;map[x.d]=+x.w});
  return Object.keys(map).sort().map(d=>({d,w:Math.round(map[d]*10)/10}))}
 function c180StartWeight(weights){const rows=c180WeightRows(weights),on=rows.filter(x=>x.d>=C180_START);
@@ -57,14 +73,17 @@ function c180Save(){const iso=c180Selected(),t=typeof today==='function'?today()
  const hs=$('#c180sh')?String($('#c180sh').value||'').trim():'',ms=$('#c180sm')?String($('#c180sm').value||'').trim():'';
  let sleep=null;if(hs!==''||ms!==''){const h=hs===''?0:+hs,m=ms===''?0:+ms;
   if(!isFinite(h)||h<0||h>24||!isFinite(m)||m<0||m>59||Math.round(m)!==m){toast('Sleep uses hours and 0 to 59 minutes.');return}sleep={h,m}}
- const note=$('#c180note')?String($('#c180note').value||'').replace(/\s+/g,' ').trim().slice(0,280):'';
+ const yesterday=$('#c180yest')?String($('#c180yest').value||'').replace(/\s+/g,' ').trim().slice(0,280):'';
+ const lesson=$('#c180lesson')?String($('#c180lesson').value||'').replace(/\s+/g,' ').trim().slice(0,280):'';
  const hold=JSON.stringify(S.holiday50||null),food=JSON.stringify(S.log||null),goals=JSON.stringify(S.settings||null);
  const others=JSON.stringify((S.weights||[]).filter(x=>x&&x.d!==iso));
  if(w!=null&&typeof weightSet==='function')S.weights=weightSet(S.weights,iso,w);
  const day=c180Day(iso,true);
  if(stepN==null)delete day.steps;else day.steps=stepN;
  if(!sleep){delete day.sleepH;delete day.sleepM}else{day.sleepH=sleep.h;day.sleepM=sleep.m}
- if(note)day.note=note;else delete day.note;
+ if(yesterday)day.yesterday=yesterday;else delete day.yesterday;
+ if(lesson)day.lesson=lesson;else delete day.lesson;
+ delete day.note;
  if(JSON.stringify(S.holiday50||null)!==hold||JSON.stringify(S.log||null)!==food||JSON.stringify(S.settings||null)!==goals){toast('Stopped. Other saved data was left as it is.');return}
  if(JSON.stringify((S.weights||[]).filter(x=>x&&x.d!==iso))!==others){toast('Stopped. Another date was left as it is.');return}
  save();renderC180();toast('Saved for this date.')}
@@ -76,7 +95,20 @@ function c180Draw(pts){if(!pts.length||typeof mkChart!=='function')return;
   {label:'180 lb',data:[{x:0,y:goal},{x:Math.max(last,1),y:goal}],borderColor:'#3b82f6',borderDash:[5,4],pointRadius:0,borderWidth:1.5}
  ],{scales:{x:{type:'linear',min:0,max:Math.max(last,1),ticks:{color:'#94a3b8',maxRotation:0,maxTicksLimit:4,callback:v=>c180Shift(C180_START,Math.round(v)).slice(5)},grid:{color:'#1e293b'}},
   y:{ticks:{color:'#94a3b8'},grid:{color:'#1e293b'}}},plugins:{legend:{labels:{color:'#cbd5e1',boxWidth:10,font:{size:10}}}}})}
+function c180Card(sum,unit){const mark=(on,label)=>`<li class="${on?'':'off'}"><b>${on?'\u2713':'X'}</b> ${label}</li>`;
+ const togo=sum.togo==null?'-':sum.togo+' '+unit;
+ return `<article class="card" id="c180sum">
+ <p class="c180lead">Day ${sum.num==null?'-':sum.num} of no alcohol, no ice cream, no protein bars, no energy drinks until 180 lb</p>
+ <p><b>Weight:</b> ${esc(sum.weight)}</p>
+ <p><b>Steps yesterday:</b> ${esc(sum.steps)}</p>
+ <p><b>Sleep:</b> ${esc(sum.sleep)}</p>
+ <ul class="c180rules">${C180_RULES.map(([k,label])=>mark(sum.rules[k],label)).join('')}</ul>
+ <p><b>Yesterday:</b> ${esc(sum.yesterday||'-')}</p>
+ <p><b>Today's lesson:</b> ${esc(sum.lesson||'-')}</p>
+ <p><b>Streak:</b> ${sum.streak} day${sum.streak===1?'':'s'} | ${esc(togo)} to go to 180</p>
+ </article>`}
 function renderC180(){
+ if(c180MigrateNotes(S))save();
  const iso=c180Selected(),t=typeof today==='function'?today():iso,day=c180Read(S).days[iso]||{},rules=c180RulesOf(day);
  const num=c180DayNum(iso),prog=c180Progress(S.weights,t),streak=c180Streak(c180Read(S).days,t>=C180_START?t:null);
  const unit=(S.settings&&S.settings.unit)||'lb';
@@ -85,8 +117,9 @@ function renderC180(){
  const ma=typeof wMA==='function'?wMA().filter(x=>x.d>=C180_START&&x.d<=t):[];
  const lost=prog.lost==null?'':prog.lost>=0?prog.lost+' '+unit+' lost':(Math.abs(prog.lost))+' '+unit+' up';
  const pct=Math.round(prog.pct*100);
- $('#c180').innerHTML=`<div class="ovh"><h2>180 Challenge</h2>
- <p class="muted">No alcohol, no ice cream, no protein bars, and no energy drinks, until 180 lb. Started December 8, 2026.</p></div>
+ const sum=c180Summary(S,iso,iso);
+ $('#c180').innerHTML=`<div class="ovh"><h2>180 Challenge</h2></div>
+ ${c180Card(sum,unit)}
  <div class="card" id="c180prog"><h3>Progress</h3>
  ${prog.start?`<p>Start ${prog.start.w} ${unit} on ${c180Date(prog.start.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}. Latest ${prog.latest.w} ${unit}.</p>
  <p><b>${lost}</b> · ${prog.togo>0?prog.togo+' '+unit+' to go':prog.togo===0?'At 180':'Past 180'}</p>
@@ -100,10 +133,11 @@ function renderC180(){
  <div class="h50nav"><button type="button" onclick="c180ShiftDay(-1)" aria-label="Previous day">Prev</button><label class="grow">Date<input id="c180date" type="date" value="${iso}" min="${C180_START}" max="${t}" onchange="c180Pick(this.value)"></label><button type="button" onclick="c180ShiftDay(1)" aria-label="Next day">Next</button></div>
  <label>Morning weight (${unit})<input id="c180wt" inputmode="decimal" value="${shown}" placeholder="Same list as Food"></label>
  <p class="muted">Leave blank to keep the weigh-in that is already saved. Saving again updates this date only.</p>
- <label>Steps<input id="c180steps" inputmode="numeric" value="${day.steps!=null?day.steps:''}" placeholder="Optional"></label>
+ <label>Steps yesterday<input id="c180steps" inputmode="numeric" value="${day.steps!=null?day.steps:''}" placeholder="Optional"></label>
  <div class="inl"><label class="grow">Sleep hours<input id="c180sh" inputmode="numeric" value="${day.sleepH!=null?day.sleepH:''}" placeholder="Hours"></label><label class="grow">Minutes<input id="c180sm" inputmode="numeric" value="${day.sleepM!=null?day.sleepM:''}" placeholder="0 to 59"></label></div>
  <div class="c180checks" role="group" aria-label="Rules">${C180_RULES.map(([k,label])=>`<button type="button" class="chip${rules[k]?' on':''}" aria-pressed="${rules[k]?'true':'false'}" onclick="c180Toggle('${k}')">${label}</button>`).join('')}</div>
- <label>Note<input id="c180note" maxlength="280" value="${esc(day.note||'')}" placeholder="A short lesson from the day"></label>
+ <label>Yesterday recap<input id="c180yest" maxlength="280" value="${esc(day.yesterday||'')}" placeholder="Optional"></label>
+ <label>Today's lesson<input id="c180lesson" maxlength="280" value="${esc(day.lesson||'')}" placeholder="Optional"></label>
  <button type="button" class="btn" onclick="c180Save()">Save this date</button></div>`;
  if(ma.length)c180Draw(ma.map(x=>({d:x.d,w:x.w,ma:Math.round(x.ma*10)/10})));
 }
