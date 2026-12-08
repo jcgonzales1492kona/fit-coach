@@ -200,5 +200,12 @@ nav button{min-width:0;padding-left:2px;padding-right:2px}
 .c180bar i{display:block;height:100%;background:#22c55e}
 .c180checks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .c180checks .chip{min-height:44px}
+#c180sum{margin-top:8px}
+#c180sum .c180lead{font-size:17px;font-weight:750;line-height:1.35;margin:0 0 10px}
+#c180sum p{margin:5px 0;font-size:16px;line-height:1.35}
+.c180rules{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;list-style:none;padding:4px 0;margin:6px 0}
+.c180rules li{font-size:14px;line-height:1.3}
+.c180rules b{font-weight:800}
+.c180rules .off{color:var(--m)}
 textarea{width:100%;background:var(--c2);border:0;color:var(--t);border-radius:12px;padding:12px;font-size:16px;margin:4px 0;font-family:inherit}
 #h50fresh{font-size:14px;line-height:1.4}
