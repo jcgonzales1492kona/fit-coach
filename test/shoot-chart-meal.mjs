@@ -15,7 +15,7 @@ const context=await browser.newContext({viewport:{width:390,height:844},deviceSc
 await context.addInitScript(()=>{
   if(localStorage.getItem('fit'))return;
   localStorage.setItem('fit',JSON.stringify({
-    tgt1750:1,
+    tgt1750:1,tgt1900:1,
     settings:{kcal:1800,p:150,c:160,f:50,unit:'lb',tdee:2100,tdeeSrc:'me',bar:45,barKg:20,plates:[45,25,10],platesKg:[20,10,5],rest:90},
     log:{'2020-01-01':[{fid:'ex',name:'Example oats',g:100,kcal:100,p:10,c:12,f:2,slot:'b'}]},
     meals:[{id:'m-keep',name:'Example leftover bowl',course:'lunch',servings:1,items:[],note:'keep'}],

@@ -77,7 +77,7 @@ app.on('console',m=>{if(m.type()==='error'&&!/404|favicon/i.test(m.text()))appEr
 await app.addInitScript(()=>{
   const cur=JSON.parse(localStorage.getItem('fit')||'{}');
   cur.holiday50={v:1,days:{'2026-11-06':{checks:{move:1},confirmed:'self',note:'Example check'}},weeks:{},flex:[],steps:{}};
-  cur.tgt1750=1;
+  cur.tgt1750=1;cur.tgt1900=1;
   localStorage.setItem('fit',JSON.stringify(cur));
 });
 await app.goto(`http://127.0.0.1:${port}/index.html#holiday`,{waitUntil:'domcontentloaded'});

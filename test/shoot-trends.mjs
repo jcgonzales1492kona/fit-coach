@@ -90,7 +90,7 @@ const appErrors=[];
 app.on('pageerror',e=>appErrors.push(String(e)));
 await app.addInitScript(()=>{
   localStorage.setItem('fit',JSON.stringify({
-    tgt1750:1,marker:'preserve-me',
+    tgt1750:1,tgt1900:1,marker:'preserve-me',
     settings:{kcal:1800,p:150,c:160,f:50,unit:'lb',bar:45,barKg:20,plates:[45,35,25,10,5,2.5,1.25],platesKg:[25,20,15,10,5,2.5,1.25],rest:90,tdee:2200,tdeeSrc:'me'},
     log:{'2020-01-01':[{fid:'b1',name:'Egg, whole',g:50,kcal:72,p:6,c:0,f:5,slot:'b',t:1577900000000}]},
     weights:[{d:'2020-01-01',w:199.5}],
