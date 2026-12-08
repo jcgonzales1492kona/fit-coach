@@ -1,6 +1,6 @@
 /* 180 Challenge. Daily checks live in S.c180. Morning weight uses the shared S.weights list.
    Holiday 50 data is not read or written here. */
-const C180_START='2026-12-08',C180_GOAL_LB=180;
+const C180_START='2026-12-08',C180_GOAL_LB=180,C180_XMAS='2026-12-24',C180_CHECK_LB=185;
 const C180_RULES=[['alc','No alcohol'],['ice','No ice cream'],['bar','No protein bars'],['nrg','No energy drinks']];
 let c180Sel='';
 function c180Date(iso){const [y,m,d]=String(iso||'').split('-').map(Number);return new Date(y,(m||1)-1,d||1,12,0,0,0)}
@@ -8,7 +8,17 @@ function c180ISO(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStar
 function c180Shift(iso,n){const d=c180Date(iso);d.setDate(d.getDate()+n);return c180ISO(d)}
 function c180Diff(a,b){return Math.round((c180Date(b)-c180Date(a))/86400000)}
 function c180DayNum(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||'')||iso<C180_START)return null;return c180Diff(C180_START,iso)+1}
-function c180Goal(){return (typeof S!=='undefined'&&S.settings&&S.settings.unit==='kg')?Math.round(C180_GOAL_LB*0.45359237*10)/10:C180_GOAL_LB}
+function c180Lb(lb,unit){return unit==='kg'?Math.round(lb*0.45359237*10)/10:lb}
+function c180Goal(){const unit=(typeof S!=='undefined'&&S.settings&&S.settings.unit)||'lb';return c180Lb(C180_GOAL_LB,unit)}
+function c180Check(unit){return c180Lb(C180_CHECK_LB,unit||((typeof S!=='undefined'&&S.settings&&S.settings.unit)||'lb'))}
+function c180Mark(startW,goal,check){if(!(startW>goal))return 0;return Math.max(0,Math.min(1,(startW-check)/(startW-goal)))}
+function c180Christmas(weights,iso,unit){unit=unit||'lb';const check=c180Check(unit),latest=c180LatestWeight(weights,iso);
+ const by=c180LatestWeight(weights,C180_XMAS);
+ if(iso>C180_XMAS)return {line:by&&by.w<=check?'185 by Christmas: reached':'185 by Christmas: not reached',reached:!!(by&&by.w<=check)};
+ if(latest&&latest.w<=check)return {line:'185 by Christmas: reached',reached:true};
+ const days=Math.max(0,c180Diff(iso,C180_XMAS)),togo=latest?Math.round((latest.w-check)*10)/10:null;
+ const left=days===1?'1 day left':days+' days left';
+ return {line:(togo==null?'-':togo+' '+unit)+' to 185 by Christmas | '+left,reached:false,days,togo}}
 function c180Bag(state,make){const cur=state&&state.c180;if(!cur||typeof cur!=='object'){const blank={v:1,days:{}};if(make&&state)state.c180=blank;return blank}cur.days||(cur.days={});return cur}
 function c180Read(state){const c=c180Bag(state,false);return {v:c.v||1,days:c.days||{}}}
 function c180Day(iso,make){const c=c180Bag(S,!!make);if(!make)return (c.days||{})[iso]||{};c.days[iso]||={};return c.days[iso]}
@@ -32,7 +42,8 @@ function c180Summary(state,iso,asOf){const day=(c180Read(state).days||{})[iso]||
  const signed=delta==null?'-':(delta>0?'+':'')+delta+' '+unit;
  const weight=cur?cur.w+' '+unit+' ('+signed+', 7-day avg '+(avg==null?'-':avg+' '+unit)+')':'-';
  const sleep=(day.sleepH==null&&day.sleepM==null)?'-':c180Dash(day.sleepH)+' hr '+c180Dash(day.sleepM)+' min';
- return {num,weight,steps:day.steps==null?'-':String(day.steps),sleep,rules,yesterday:day.yesterday||'',lesson:day.lesson||'',streak:streak.cur,togo:prog.togo,unit}}
+ const xmas=c180Christmas(state&&state.weights,iso,unit);
+ return {num,weight,steps:day.steps==null?'-':String(day.steps),sleep,rules,yesterday:day.yesterday||'',lesson:day.lesson||'',streak:streak.cur,togo:prog.togo,unit,xmas:xmas.line}}
 function c180WeightRows(weights){const map={};(weights||[]).forEach(x=>{if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x.d||'')||!(+x.w>0))return;map[x.d]=+x.w});
  return Object.keys(map).sort().map(d=>({d,w:Math.round(map[d]*10)/10}))}
 function c180StartWeight(weights){const rows=c180WeightRows(weights),on=rows.filter(x=>x.d>=C180_START);
@@ -92,6 +103,7 @@ function c180Draw(pts){if(!pts.length||typeof mkChart!=='function')return;
  mkChart('c180chart','line',[],[
   {label:'Weight',data:pts.map(x=>({x:xOf(x.d),y:x.w})),showLine:false,pointRadius:3,borderColor:'#8E8E93',backgroundColor:'#8E8E93'},
   {label:'7-day avg',data:pts.map(x=>({x:xOf(x.d),y:x.ma})),borderColor:'#22c55e',pointRadius:0,borderWidth:2,tension:.25},
+  {label:'185 by Christmas',data:[{x:0,y:c180Check()},{x:Math.max(last,1),y:c180Check()}],borderColor:'#f59e0b',borderDash:[2,3],pointRadius:0,borderWidth:1.5},
   {label:'180 lb',data:[{x:0,y:goal},{x:Math.max(last,1),y:goal}],borderColor:'#3b82f6',borderDash:[5,4],pointRadius:0,borderWidth:1.5}
  ],{scales:{x:{type:'linear',min:0,max:Math.max(last,1),ticks:{color:'#94a3b8',maxRotation:0,maxTicksLimit:4,callback:v=>c180Shift(C180_START,Math.round(v)).slice(5)},grid:{color:'#1e293b'}},
   y:{ticks:{color:'#94a3b8'},grid:{color:'#1e293b'}}},plugins:{legend:{labels:{color:'#cbd5e1',boxWidth:10,font:{size:10}}}}})}
@@ -106,6 +118,7 @@ function c180Card(sum,unit){const mark=(on,label)=>`<li class="${on?'':'off'}"><
  <p><b>Yesterday:</b> ${esc(sum.yesterday||'-')}</p>
  <p><b>Today's lesson:</b> ${esc(sum.lesson||'-')}</p>
  <p><b>Streak:</b> ${sum.streak} day${sum.streak===1?'':'s'} | ${esc(togo)} to go to 180</p>
+ <p>${esc(sum.xmas||'-')}</p>
  </article>`}
 function renderC180(){
  if(c180MigrateNotes(S))save();
@@ -116,14 +129,16 @@ function renderC180(){
  const shown=wt.length?wt[wt.length-1].w:'';
  const ma=typeof wMA==='function'?wMA().filter(x=>x.d>=C180_START&&x.d<=t):[];
  const lost=prog.lost==null?'':prog.lost>=0?prog.lost+' '+unit+' lost':(Math.abs(prog.lost))+' '+unit+' up';
- const pct=Math.round(prog.pct*100);
+ const pct=Math.round(prog.pct*100),mark=prog.start?Math.round(c180Mark(prog.start.w,prog.goal,c180Check())*100):0;
+ const xmas=c180Christmas(S.weights,iso,unit);
  const sum=c180Summary(S,iso,iso);
  $('#c180').innerHTML=`<div class="ovh"><h2>180 Challenge</h2></div>
  ${c180Card(sum,unit)}
  <div class="card" id="c180prog"><h3>Progress</h3>
  ${prog.start?`<p>Start ${prog.start.w} ${unit} on ${c180Date(prog.start.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}. Latest ${prog.latest.w} ${unit}.</p>
  <p><b>${lost}</b> · ${prog.togo>0?prog.togo+' '+unit+' to go':prog.togo===0?'At 180':'Past 180'}</p>
- <div class="c180bar" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="muted">${pct}% of the way from the start weight to 180.</p>`:'<p class="muted">Log a morning weight to see progress. The start weight is the first weigh-in on or after December 8.</p>'}
+ <div class="c180bar" aria-hidden="true"><i style="width:${pct}%"></i><b class="c180mark" style="left:${mark}%"></b></div>
+ <p class="muted">${pct}% of the way from the start weight to 180. ${esc(xmas.line)}</p>`:'<p class="muted">Log a morning weight to see progress. The start weight is the first weigh-in on or after December 8.</p>'}
  <p>Streak <b>${streak.cur}</b> day${streak.cur===1?'':'s'} · Best <b>${streak.best}</b></p>
  <p class="muted">A streak day has all four rules checked. Today still counts if yesterday was complete.</p>
  ${ma.length?`<div class="chart"><canvas id="c180chart"></canvas></div>`:'<p class="muted">The chart appears after a weigh-in in the challenge.</p>'}
