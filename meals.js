@@ -74,7 +74,8 @@ const MEAL_COURSE_NAME={
  'turkey chili rice bowl':'dinner',
  'high-protein chicken mac and cheese':'dinner',
  'slow cooker high-protein chicken mac and cheese':'dinner',
- 'jalapeño popper mac n cheese':'dinner'};
+ 'jalapeño popper mac n cheese':'dinner',
+ 'berry peanut butter overnight oats':'snack'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -101,7 +102,12 @@ const MEAL_POPPER={name:'Jalapeño Popper Mac N Cheese',course:'dinner',servings
  label:{kcal:510,p:40,c:65,f:12},
  items:[['Chicken breast, raw',397],['Bacon, cooked',55],['Pasta, dry',380],['Cottage cheese 2%',300],['Cream cheese, light',80],['Milk 1%',60],['Pickled jalapeno',50],['Honey',25]],
  note:'Makes 5 servings. 14 oz chicken breast seasoned with salt, garlic, onion, pepper, paprika; 10 slices center cut bacon; 380 g elbow pasta. Sauce: 300 g 2% cottage cheese, 80 g light cream cheese, 60 g 1% milk, 10 diced pickled jalapeno pieces, 2 tbsp pickled jalapeno juice, 25 g honey, salt and pepper. Air fry chicken 12 min at 375, blend sauce, cook pasta, crisp diced bacon, warm sauce in pan off heat, combine with pasta and chicken, top with bacon and chives.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER]}
+/* One jar. Numbers come from Foods already in the app. Optional milk or water is not included. */
+const MEAL_BERRY_OATS={name:'Berry Peanut Butter Overnight Oats',course:'snack',servings:1,
+ items:[['Rolled oats, dry',25],['Greek yogurt vanilla nonfat',120],['Frozen mixed berries',75],['Peanut butter',16]],
+ lines:['Rolled oats, 25 g','Chobani vanilla Greek yogurt, 120 g','Frozen mixed berries, 75 g','Skippy Natural peanut butter, 16 g (about 1 tbsp)','Milk or water, 2 to 3 tbsp (optional, to loosen)'],
+ note:'1 jar is 1 serving. Yogurt is the vanilla nonfat Greek yogurt in Foods (Chobani vanilla). Peanut butter is the peanut butter in Foods (Skippy Natural, about 1 tbsp). Add 2 to 3 tbsp milk or water to loosen. That liquid is optional and is not in the numbers. Keeps about 4 days in the fridge.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
@@ -110,17 +116,17 @@ function mealGuessCourse(name){const n=(name||'').toLowerCase().trim();
  if(/breakfast|oat|omelet|omelette|pancake|waffle/.test(n))return 'breakfast';
  if(/ziti|lasagna|casserole|taco|stir-fry|stir fry|curry/.test(n))return 'dinner';
  return 'lunch'}
-function mealCourse(m){return m&&(m.course==='breakfast'||m.course==='lunch'||m.course==='dinner')?m.course:mealGuessCourse(m&&m.name)}
+function mealCourse(m){return m&&(m.course==='breakfast'||m.course==='lunch'||m.course==='dinner'||m.course==='snack')?m.course:mealGuessCourse(m&&m.name)}
 function mealEnsureShipped(){S.mig.mealHide||={};const base=Date.now();let changed=false;
  mealShipped().forEach((seed,i)=>{const key=seed.name.toLowerCase();if(S.mig.mealHide[key])return;
   if(S.meals.some(m=>m.name.toLowerCase()===key))return;
   const items=seed.items.map(([n,g])=>{const f=FOODS.find(x=>x.name===n);return f?{fid:f.id,g}:null});if(items.some(x=>!x))return;
   const row={id:'m'+(base+50+i),name:seed.name,servings:seed.servings,items,note:seed.note||'',label:seed.label?{...seed.label}:null,course:seed.course||mealGuessCourse(seed.name)};
   if(seed.cook)row.cook={...seed.cook};S.meals.push(row);changed=true});
- (S.meals||[]).forEach(m=>{if(m.course==='breakfast'||m.course==='lunch'||m.course==='dinner')return;m.course=mealGuessCourse(m.name);changed=true});
+ (S.meals||[]).forEach(m=>{if(m.course==='breakfast'||m.course==='lunch'||m.course==='dinner'||m.course==='snack')return;m.course=mealGuessCourse(m.name);changed=true});
  if(changed)save()}
-const MEAL_COURSES=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner']];
-function mealGroups(){const g={breakfast:[],lunch:[],dinner:[]};(S.meals||[]).forEach(m=>g[mealCourse(m)].push(m));return g}
+const MEAL_COURSES=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
+function mealGroups(){const g={breakfast:[],lunch:[],dinner:[],snack:[]};(S.meals||[]).forEach(m=>g[mealCourse(m)].push(m));return g}
 /* v25: the seeded bowl used the cookbook override (520 kcal, P45); switch it to the ingredient numbers unless she changed it */
 function mealMigrateCompute(){if(S.mig.mealCompute)return;S.mig.mealCompute=1;
  const m=S.meals.find(x=>x.name.toLowerCase()===MEAL_SEED.name.toLowerCase());
@@ -142,7 +148,7 @@ function mealRow(){const g=mealGroups();
  return `<h4>Meals</h4><div class="mcourses">${blocks}</div><button class="chip add" onclick="mealForm()">+ New meal</button>`}
 function mealSearch(words){return(S.meals||[]).filter(m=>words.every(w=>m.name.toLowerCase().includes(w))).map(m=>{const v=mealPer(m);
  return `<div class="row tap" onclick="mealPick('${m.id}')"><div><b>${esc(m.name)}</b><small>per serving · P${v.p} C${v.c} F${v.f} · <i class="sbadge mbadge">Meal</i></small></div><div class="rt">${v.kcal}</div></div>`}).join('')}
-function mealPick(id){document.querySelectorAll('.mmenu').forEach(el=>el.hidden=true);const m=mealById(id);if(!m)return;const v=mealPer(m),c=m.label?mealCalc(m):null;
+function mealPick(id){document.querySelectorAll('.mmenu').forEach(el=>el.hidden=true);const m=mealById(id);if(!m)return;if(mealCourse(m)==='snack'&&typeof slotArm==='function')slotArm('s');const v=mealPer(m),c=m.label?mealCalc(m):null;
  modal(`<h3>${esc(m.name)} <i class="sbadge mbadge">Meal</i></h3><p class="muted">${v.kcal} kcal · P${v.p} C${v.c} F${v.f} per serving · recipe makes ${m.servings}</p>
  ${m.label?`<p class="muted">Using ${m.src==='cookbook'?'cookbook':'label'} numbers.${c&&c.total.kcal?` Ingredients add up to ${c.kcal} kcal · P${c.p} per serving.`:''}</p>`:m.cook?`<p class="muted">Cookbook says ${m.cook.kcal} kcal; ingredients add up to ${v.kcal}.</p>`:''}${m.note?`<p class="mnote">${esc(m.note)}</p>`:''}
  <label>Servings<div class="inl"><button class="btn sec sm" onclick="mealStep(-0.5)">−</button><input id="msv" type="number" inputmode="decimal" step="0.5" min="0.5" value="1" oninput="mealPrev('${id}')"><button class="btn sec sm" onclick="mealStep(0.5)">+</button></div></label>
@@ -172,7 +178,7 @@ function mealFormLabel(on){const d=mealDraft;if(on){const c=mealCalc(d);d.label=
 function mealFormSum(){const d=mealDraft,c=mealCalc(d),v=mealPer(d);if($('#mferr'))$('#mferr').textContent='';
  $('#mfsum').textContent=(d.label?`Per serving (label): ${v.kcal} kcal · P${v.p} C${v.c} F${v.f}`:`Per serving: ${c.kcal} kcal · P${c.p} C${c.c} F${c.f}`)+(d.label&&c.total.kcal?`. Ingredients say ${c.kcal} kcal · P${c.p}.`:'')}
 function mealSave(){const d=mealDraft,err=t=>{$('#mferr').textContent=t};d.name=$('#mfn').value.trim();d.servings=+$('#mfs').value||0;d.course=$('#mfc').value;d.items=d.items.filter(it=>(+it.g)>0);
- if(d.course!=='breakfast'&&d.course!=='lunch'&&d.course!=='dinner')d.course='lunch';
+ if(d.course!=='breakfast'&&d.course!=='lunch'&&d.course!=='dinner'&&d.course!=='snack')d.course='lunch';
  if(!d.name)return err('Give the meal a name.');if(!(d.servings>0))return err('Servings must be more than 0.');
  if(d.label&&!(+d.label.kcal>0))return err('Enter the label calories per serving.');if(!d.label&&!d.items.length)return err('Add at least one ingredient with grams, or use label numbers.');
  if(!d.label&&!(mealCalc(d).kcal>0))return err('These ingredients add up to 0 kcal.');
