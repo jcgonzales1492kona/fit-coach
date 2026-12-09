@@ -11,7 +11,9 @@ function slotDefault(){const now=Date.now();
  if(slotForce&&now-slotForce.t<5*60000)return slotForce.s;
  if(viewDate===today()&&S.lastSlot&&now-S.lastSlot.t<SLOT_STICKY_MS)return S.lastSlot.s;
  return slotAt(new Date())}
-function slotPills(){slotSel=slotDefault();return `<div class="slots" role="radiogroup" aria-label="Meal">${SLOT_ORDER.map(s=>`<button type="button" class="chip slp ${s===slotSel?'on':''}" data-s="${s}" onclick="slotChoose('${s}')">${SLOT_NAMES[s]}</button>`).join('')}</div>`}
+let slotOnce=null;
+function slotArm(s){if(SLOT_NAMES[s])slotOnce=s}
+function slotPills(){slotSel=slotOnce&&SLOT_NAMES[slotOnce]?slotOnce:slotDefault();slotOnce=null;return `<div class="slots" role="radiogroup" aria-label="Meal">${SLOT_ORDER.map(s=>`<button type="button" class="chip slp ${s===slotSel?'on':''}" data-s="${s}" onclick="slotChoose('${s}')">${SLOT_NAMES[s]}</button>`).join('')}</div>`}
 function slotChoose(s){slotSel=s;document.querySelectorAll('#modal .slp').forEach(b=>b.classList.toggle('on',b.dataset.s===s))}
 function slotTake(){const s=SLOT_NAMES[slotSel]?slotSel:slotDefault();S.lastSlot={s,t:Date.now()};slotForce=null;slotSel=null;return s}
 function slotMigrate(){let n=0;for(const d in S.log)(S.log[d]||[]).forEach(e=>{if(!SLOT_NAMES[e.slot]){e.slot=e.t?slotAt(new Date(e.t)):'s';n++}});return n}

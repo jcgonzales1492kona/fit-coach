@@ -11,7 +11,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),ctx,{filename:
 vm.runInContext('function foodById(id){return FOODS.find(f=>f.id===id)||(S.custom||[]).find(f=>f.id===id)}',ctx);
 vm.runInContext(fs.readFileSync(path.join(root,'meals.js'),'utf8'),ctx,{filename:'meals.js'});
 vm.runInContext(fs.readFileSync(path.join(root,'recipes.js'),'utf8'),ctx,{filename:'recipes.js'});
-const {mealEnsureShipped,mealShipped,recipeCards,recipeSteps}=ctx;
+const {mealEnsureShipped,mealShipped,mealPer,recipeCards,recipeSteps,recipeItems}=ctx;
 let pass=0,fail=0;
 function assert(c,m){if(c){pass++;return}fail++;console.error('FAIL:',m)}
 mealEnsureShipped();
@@ -22,8 +22,18 @@ const pop=cards.find(c=>c.name==='Jalapeño Popper Mac N Cheese');
 assert(pop&&pop.steps&&pop.steps.length===7,'jalapeño has the saved method');
 const note=pop.model.note.toLowerCase();
 pop.steps.forEach(s=>assert(note.includes(s.replace(/\.$/,'').toLowerCase()),'step is in the note: '+s));
-cards.filter(c=>c.name!=='Jalapeño Popper Mac N Cheese').forEach(c=>assert(!c.steps,'no invented method for '+c.name));
+const withSteps=new Set(['Jalapeño Popper Mac N Cheese','Berry Peanut Butter Overnight Oats']);
+cards.filter(c=>!withSteps.has(c.name)).forEach(c=>assert(!c.steps,'no invented method for '+c.name));
 assert(!recipeSteps('Stealth-Health Berry Overnight Oats'),'oats stay without steps');
+const jar=cards.find(c=>c.name==='Berry Peanut Butter Overnight Oats');
+assert(jar&&jar.course==='snack','the jar is in Snacks');
+assert(jar&&jar.steps&&jar.steps.length===3&&jar.steps[0].startsWith('Stir together the oats'),'the jar has the method');
+assert(jar&&jar.model.servings===1,'the jar is one serving');
+const per=ctx.mealPer(jar.model);
+assert(per.kcal===320&&per.p===18&&per.c===41.1&&per.f===9.9,'jar macros come from the foods');
+const lines=ctx.recipeItems(ctx.mealShipped().find(s=>s.name===jar.name),jar.saved);
+assert(lines.some(x=>x.line&&x.line.includes('Chobani vanilla Greek yogurt, 120 g'))&&lines.some(x=>x.line&&x.line.includes('Skippy Natural peanut butter, 16 g')),'branded ingredients stay on the card');
+assert(!/[\u2013\u2014]/.test(JSON.stringify(jar.steps)+jar.model.note+lines.map(x=>x.line||'').join('')),'jar copy has no dash');
 const src=fs.readFileSync(path.join(root,'recipes.js'),'utf8');
 assert(src.includes('Full recipe not added yet'),'incomplete meals are marked');
 assert(!/[\u2013\u2014]/.test(src),'recipe copy has no em dash');
