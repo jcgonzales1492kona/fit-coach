@@ -2,6 +2,9 @@
    A meal with no method in the source stays marked incomplete. */
 let recipeSel='';
 const RECIPE_STEPS={
+ 'berry pb yogurt smoothie':[
+  'Pulse the 15 g rolled oats in the blender for a few seconds first if you want a smoother texture.',
+  'Add the yogurt, frozen berries, milk, and peanut butter, then blend until thick and smooth. Add a splash of water or extra milk if needed to blend.'],
  'berry peanut butter overnight oats':[
   'Stir together the oats, yogurt, peanut butter and milk in a jar.',
   'Put the frozen berries on top.',
