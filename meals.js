@@ -78,7 +78,8 @@ const MEAL_COURSE_NAME={
  'berry peanut butter overnight oats':'snack',
  'whole foods lunch bowl':'lunch',
  'chick-fil-a egg white grill':'breakfast',
- 'yogurt, granola & berry bowl':'snack'};
+ 'yogurt, granola & berry bowl':'snack',
+ 'berry pb yogurt smoothie':'snack'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -119,7 +120,11 @@ const MEAL_CFA={name:'Chick-fil-A Egg White Grill',course:'breakfast',servings:1
 const MEAL_GRANOLA_BOWL={name:'Yogurt, Granola & Berry Bowl',course:'snack',servings:1,
  items:[['Greek yogurt nonfat plain',170],['Private Selection Decadent Clusters Granola (Chocolate & Coarse Sea Salt)',30],['Frozen mixed berries',70]],
  note:'170 g nonfat Greek yogurt, 30 g Private Selection Decadent Clusters Granola, 70 g frozen mixed berries.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL]}
+const MEAL_SMOOTHIE={name:'Berry PB Yogurt Smoothie',course:'snack',servings:1,
+ items:[['Greek yogurt nonfat plain',170],['Frozen mixed berries',80],['Milk 1%',120],['Peanut butter',15],['Rolled oats, dry',15]],
+ lines:['170 g nonfat Greek yogurt','80 g frozen mixed berries','120 ml (1/2 cup) 1% milk','15 g peanut butter (about 1 tbsp)','15 g old-fashioned rolled oats'],
+ note:'170 g nonfat Greek yogurt, 80 g frozen mixed berries, 120 ml (1/2 cup) 1% milk, 15 g peanut butter, 15 g rolled oats.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
