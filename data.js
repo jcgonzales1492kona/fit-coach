@@ -180,7 +180,8 @@ Whole Foods Lemon Rosemary Chicken Breast|164.7|16.5|1.2|7.1
 Whole Foods Herb Roasted Brussels Sprouts|97.3|4.4|11.5|5.3
 Whole Foods Creamy Yukon Gold Mashed Potatoes|177|2.65|14.2|12.4
 Whole Foods Broccoli Crunch with Bacon|230.1|7.1|13.3|16.8
-Chick-fil-A Egg White Grill|174.4|15.7|16.86|4.65`;
+Chick-fil-A Egg White Grill|174.4|15.7|16.86|4.65
+Private Selection Decadent Clusters Granola (Chocolate & Coarse Sea Salt)|433.3|6.67|66.67|13.33`;
 const FOODS=FOODS_RAW.split('\n').map((l,i)=>{const[n,k,p,c,f]=l.split('|');return{id:'b'+i,name:n,kcal:+k,p:+p,c:+c,f:+f}});
 // exercises: name|primary muscle|type(c=compound,i=isolation)
 const EX_RAW=`Barbell Bench Press|chest|c

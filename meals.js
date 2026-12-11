@@ -77,7 +77,8 @@ const MEAL_COURSE_NAME={
  'jalapeño popper mac n cheese':'dinner',
  'berry peanut butter overnight oats':'snack',
  'whole foods lunch bowl':'lunch',
- 'chick-fil-a egg white grill':'breakfast'};
+ 'chick-fil-a egg white grill':'breakfast',
+ 'yogurt, granola & berry bowl':'snack'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -115,7 +116,10 @@ const MEAL_WF_LUNCH={name:'Whole Foods Lunch Bowl',course:'lunch',servings:1,
 const MEAL_CFA={name:'Chick-fil-A Egg White Grill',course:'breakfast',servings:1,
  items:[['Chick-fil-A Egg White Grill',172]],
  note:'1 sandwich (172 g): 300 kcal, 27 g protein, 29 g carbs, 8 g fat.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA]}
+const MEAL_GRANOLA_BOWL={name:'Yogurt, Granola & Berry Bowl',course:'snack',servings:1,
+ items:[['Greek yogurt nonfat plain',170],['Private Selection Decadent Clusters Granola (Chocolate & Coarse Sea Salt)',30],['Frozen mixed berries',70]],
+ note:'170 g nonfat Greek yogurt, 30 g Private Selection Decadent Clusters Granola, 70 g frozen mixed berries.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}

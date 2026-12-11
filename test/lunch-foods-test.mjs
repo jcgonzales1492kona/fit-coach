@@ -27,8 +27,8 @@ function shown(f,g){const k=g/100;return {kcal:Math.round(f.kcal*k),p:r1(f.p*k),
 
 eq(FOODS[0].id,'b0','the first built-in food id stays');
 eq(FOODS[0].name,'Chicken breast, cooked','the first built-in food stays');
-const jal=FOODS.find(f=>f.name==='Pickled jalapeno');
-assert(jal&&FOODS[FOODS.length-6].id===jal.id,'new foods are appended after pickled jalapeno');
+const jalIdx=FOODS.findIndex(f=>f.name==='Pickled jalapeno');
+eq(FOODS[jalIdx+1]&&FOODS[jalIdx+1].name,'Whole Foods Lemon Rosemary Chicken Breast','lunch foods stay right after pickled jalapeno');
 const labels=[
  ['Whole Foods Lemon Rosemary Chicken Breast',85,{kcal:140,p:14,c:1,f:6}],
  ['Whole Foods Herb Roasted Brussels Sprouts',113,{kcal:110,p:5,c:13,f:6}],
