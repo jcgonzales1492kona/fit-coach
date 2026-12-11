@@ -75,7 +75,9 @@ const MEAL_COURSE_NAME={
  'high-protein chicken mac and cheese':'dinner',
  'slow cooker high-protein chicken mac and cheese':'dinner',
  'jalapeño popper mac n cheese':'dinner',
- 'berry peanut butter overnight oats':'snack'};
+ 'berry peanut butter overnight oats':'snack',
+ 'whole foods lunch bowl':'lunch',
+ 'chick-fil-a egg white grill':'breakfast'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -107,7 +109,13 @@ const MEAL_BERRY_OATS={name:'Berry Peanut Butter Overnight Oats',course:'snack',
  items:[['Rolled oats, dry',25],['Greek yogurt vanilla nonfat',120],['Frozen mixed berries',75],['Peanut butter',16]],
  lines:['Rolled oats, 25 g','Chobani vanilla Greek yogurt, 120 g','Frozen mixed berries, 75 g','Skippy Natural peanut butter, 16 g (about 1 tbsp)','Milk or water, 2 to 3 tbsp (optional, to loosen)'],
  note:'1 jar is 1 serving. Yogurt is the vanilla nonfat Greek yogurt in Foods (Chobani vanilla). Peanut butter is the peanut butter in Foods (Skippy Natural, about 1 tbsp). Add 2 to 3 tbsp milk or water to loosen. That liquid is optional and is not in the numbers. Keeps about 4 days in the fridge.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS]}
+const MEAL_WF_LUNCH={name:'Whole Foods Lunch Bowl',course:'lunch',servings:1,
+ items:[['Whole Foods Lemon Rosemary Chicken Breast',170],['Whole Foods Herb Roasted Brussels Sprouts',115],['Whole Foods Creamy Yukon Gold Mashed Potatoes',60],['Whole Foods Broccoli Crunch with Bacon',45]],
+ note:'170 g Lemon Rosemary Chicken Breast, 115 g Herb Roasted Brussels Sprouts, 60 g Creamy Yukon Gold Mashed Potatoes, 45 g Broccoli Crunch with Bacon.'};
+const MEAL_CFA={name:'Chick-fil-A Egg White Grill',course:'breakfast',servings:1,
+ items:[['Chick-fil-A Egg White Grill',172]],
+ note:'1 sandwich (172 g): 300 kcal, 27 g protein, 29 g carbs, 8 g fat.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
