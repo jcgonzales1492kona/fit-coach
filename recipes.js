@@ -8,7 +8,41 @@ const RECIPE_STEPS={
  'berry peanut butter overnight oats':[
   'Stir together the oats, yogurt, peanut butter and milk in a jar.',
   'Put the frozen berries on top.',
-  'Refrigerate overnight and eat cold.'],
+  'Refrigerate overnight and eat cold.',
+  'For 5 jars, use 125 g oats, 600 g vanilla Greek yogurt, 80 g peanut butter, 150 g milk, and 375 g frozen berries. About 190 g oat and yogurt base plus 75 g berries per jar. Freeze the Thursday and Friday jars.'],
+ 'spinach, turkey + tomato egg bake':[
+  'Mix the sausage spices (sage, fennel seed, garlic powder, black pepper, salt) into the ground turkey. Brown in a large skillet over medium heat, 8 to 10 min, breaking it up, until no pink remains (165 F).',
+  'In the same skillet, soften the bell pepper and onion, 6 to 8 min.',
+  'Heat the oven to 350 F and spray a 9x13 baking dish well.',
+  'Spread the spinach in the dish, then layer the turkey, peppers, and onion. Scatter half the cheese over top.',
+  'Blend the eggs, liquid egg whites, cottage cheese, salt, pepper, and garlic powder until smooth. Pour over the filling.',
+  'Dot with the halved cherry tomatoes, cut side up, and sprinkle the rest of the cheese on top.',
+  'Bake 40 to 45 min, until the center is set and no longer jiggles (160 F). Check at 35 min in a wide 9x13 pan.',
+  'Cool 20 min, weigh the whole bake (subtract the dish), and cut into 5 equal portions (about 360 g each). Reheat covered 60 to 90 sec in the microwave or at 350 F for 10 to 15 min.'],
+ 'sheet-pan chicken burrito bowls':[
+  'Pickles first: pack 150 g thinly sliced red onion into a jar. Warm 120 g apple cider vinegar, 120 g water, and 5 g salt (plus optional 5 g honey) until the salt dissolves, pour over the onions, cool, and refrigerate (needs 30 min).',
+  'Simmer 225 g dry brown rice per package directions, about 40 to 45 min (or use a rice cooker). Fluff and cool.',
+  'Toss 850 g cut chicken breast, 375 g sliced bell peppers, and 190 g sliced red onion with 12 g olive oil and the spices (chili powder, cumin, smoked paprika, garlic powder, salt) on a lined sheet pan in one layer.',
+  'Roast at 425 F for 20 to 22 min, stirring once, until the chicken reads 165 F.',
+  'Squeeze lime over the hot pan and toss.',
+  'Pack 5 bowls: about 135 g brown rice, about 62 g black beans, and about 200 g chicken and veg per bowl.',
+  'Pack 60 g salsa, 50 g lime Greek yogurt crema, and 25 g pickled onions in small separate cups. Reheat the bowl base vented 2 to 2.5 min with a spoon of water on the rice, then add cold toppings.'],
+ 'chicken, potato + broccoli':[
+  'Roast 200 g skin-on potato and 250 g broccoli on one sheet pan at 425 F for 25 to 30 min while cooking the chicken breast in a skillet to 165 F.',
+  'Finish the potato or veg with 14 g butter.'],
+ 'turkey, sweet potato + green beans':[
+  'Bake 200 g sweet potato and steam or roast 250 g green beans.',
+  'Brown the 93% lean ground turkey with taco seasoning for a quick skillet bowl, or shape into patties and cook to 165 F.',
+  'Top the sweet potato with 7 g butter.'],
+ 'sirloin, potato + zucchini peppers':[
+  'Toss 200 g skin-on potato, 150 g zucchini, and 100 g bell pepper with 7 g olive oil and roast on a sheet pan at 425 F.',
+  'Sear the sirloin steak in a hot skillet, 3 to 4 min per side.'],
+ 'pork tenderloin, sweet potato + broccoli':[
+  'Toss 200 g sweet potato and 250 g broccoli with 10 g olive oil and roast on one sheet pan with the pork tenderloin at 425 F for 20 to 25 min, until the pork reaches 145 F.'],
+ 'chicken thigh, potato + green beans':[
+  'Season the boneless, skinless chicken thighs with smoked paprika and garlic powder and roast at 425 F for 22 to 25 min, to 175 F.',
+  'Roast 180 g skin-on potato and steam or roast 250 g green beans.',
+  'Finish with 7 g butter.'],
  'jalapeño popper mac n cheese':[
   'Air fry chicken 12 min at 375.',
   'Blend sauce.',
@@ -41,7 +75,8 @@ function recipeOpen(enc){recipeSel=decodeURIComponent(enc||'');renderRecipes()}
 function recipeBack(){recipeSel='';renderRecipes()}
 function recipeLog(id){
  const m=typeof mealById==='function'?mealById(id):null;
- if(m&&typeof mealCourse==='function'&&mealCourse(m)==='snack'&&typeof slotArm==='function')slotArm('s');
+ const slot=m&&typeof mealCourse==='function'&&typeof mealSlotKey==='function'?mealSlotKey(mealCourse(m)):'';
+ if(slot&&typeof slotArm==='function')slotArm(slot);
  if(typeof mealPick==='function')mealPick(id)}
 function renderRecipes(){
  const rows=recipeCards(),open=rows.find(r=>r.name===recipeSel);
