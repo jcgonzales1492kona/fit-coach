@@ -27,7 +27,7 @@ function eq(a,b,m){assert(a===b,m+' (got '+JSON.stringify(a)+', want '+JSON.stri
 const name='Private Selection Decadent Clusters Granola (Chocolate & Coarse Sea Salt)';
 const food=FOODS.find(f=>f.name===name);
 assert(food,'granola is in the food list');
-eq(FOODS.at(-1).name,name,'granola is appended');
+eq(FOODS[FOODS.findIndex(f=>f.name===name)+1].name,'Brown rice, dry','granola stays in place ahead of later foods');
 eq(FOODS[0].id,'b0','earlier food ids stay');
 const k=30/100;
 eq(Math.round(food.kcal*k),130,'30 g is 130 kcal');

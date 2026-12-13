@@ -21,7 +21,18 @@ const mealR1=x=>Math.round(x*10)/10;
 function mealCalc(m){const t={kcal:0,p:0,c:0,f:0,miss:0};(m.items||[]).forEach(it=>{const f=foodById(it.fid),k=(+it.g||0)/100;if(!f){t.miss++;return}t.kcal+=f.kcal*k;t.p+=f.p*k;t.c+=f.c*k;t.f+=f.f*k});
  const n=+m.servings||1;return{kcal:Math.round(t.kcal/n),p:mealR1(t.p/n),c:mealR1(t.c/n),f:mealR1(t.f/n),miss:t.miss,total:t}}
 function mealPer(m){return m.label?{kcal:Math.round(+m.label.kcal||0),p:mealR1(+m.label.p||0),c:mealR1(+m.label.c||0),f:mealR1(+m.label.f||0)}:mealCalc(m)}
-function mealMigrate(){S.meals||=[];S.mig||={};mealSeed();mealSeedCookbook4();mealSeedBurrito();mealDropPlainZiti();mealEnsureShipped();mealMigrateCompute()}
+function mealMigrate(){S.meals||=[];S.mig||={};mealSeed();mealSeedCookbook4();mealSeedBurrito();mealDropPlainZiti();mealUpdateEggBake();mealEnsureShipped();mealMigrateCompute()}
+function mealItemsOf(seed){const items=(seed.items||[]).map(([n,g])=>{const f=FOODS.find(x=>x.name===n);return f?{fid:f.id,g}:null});return items.some(x=>!x)?null:items}
+/* Phones that already saved the 4 portion egg bake get the 5 portion booklet in place. The food log is not rewritten. */
+function mealUpdateEggBake(){const seed=MEAL_EGG,m=(S.meals||[]).find(x=>(x.name||'').toLowerCase()===seed.name.toLowerCase());if(!m)return;
+ const items=mealItemsOf(seed);if(!items)return;
+ const same=+m.servings===seed.servings&&(m.items||[]).length===items.length&&items.every((it,i)=>m.items[i]&&m.items[i].fid===it.fid&&+m.items[i].g===+it.g)&&m.note===seed.note;
+ if(same)return;
+ const log=JSON.stringify(S.log||null),weights=JSON.stringify(S.weights||null),c180=JSON.stringify(S.c180||null),h50=JSON.stringify(S.holiday50||null),goals=JSON.stringify(S.settings||null);
+ m.servings=seed.servings;m.items=items;m.note=seed.note;m.course='breakfast';m.cook=seed.cook?{...seed.cook}:m.cook;m.label=null;delete m.src;
+ if(JSON.stringify(S.log||null)!==log||JSON.stringify(S.weights||null)!==weights||JSON.stringify(S.c180||null)!==c180||JSON.stringify(S.holiday50||null)!==h50||JSON.stringify(S.settings||null)!==goals)return;
+ save()}
+function mealSlotKey(course){return {breakfast:'b',lunch:'l',dinner:'d',snack:'s'}[course]||''}
 function mealSeed(){if(S.mig.mealSeed)return;S.mig.mealSeed=1;S.mig.mealCompute=1;
  if(S.meals.some(m=>m.name.toLowerCase()===MEAL_SEED.name.toLowerCase()))return;
  const items=MEAL_SEED.items.map(([n,g])=>{const f=FOODS.find(x=>x.name===n);return f?{fid:f.id,g}:null}).filter(Boolean);
@@ -45,15 +56,17 @@ function mealSeedBurrito(){if(S.mig.mealSeedBurrito)return;
  S.meals.push({id:'m'+(Date.now()+4),name:seed.name,servings:seed.servings,items,note:seed.note,label:null,cook:{...seed.cook},course:seed.course});
  S.mig.mealSeedBurrito=1;save()}
 /* v35: three more breakfast meals. cook is the card claim; label stays null so macros come from ingredients.
-   Oats omit the optional whey and maple. Egg-bake turkey is 340 g raw from the shared sausage batch.
-   Spices, vanilla, cinnamon, and oil spray are omitted. Pickled onions count only the 30 g eaten per bowl. */
+   Oats omit the optional whey and maple. The egg bake is the 5 portion 9x13 booklet.
+   Spices, vanilla, cinnamon, and oil spray are omitted from the macro items. */
+const MEAL_EGG={name:'Spinach, Turkey + Tomato Egg Bake',course:'breakfast',servings:5,cook:{kcal:430,p:50},
+ items:[['Ground turkey 93/7, raw',425],['Bell pepper',190],['Onion',95],['Spinach',150],['Tomato',190],['Shredded Mexican blend',100],['Egg, whole',375],['Liquid egg whites',568],['Cottage cheese 2%',281]],
+ lines:['425 g 93% lean ground turkey, raw','2 g dried sage, 1.5 g crushed fennel seed, 1.5 g garlic powder, 1 g black pepper, 4 g salt','190 g bell pepper, diced','95 g yellow onion, diced','150 g fresh spinach, roughly chopped','190 g cherry tomatoes, halved','100 g shredded Mexican blend cheese','Olive oil spray','375 g large eggs (7 to 8 eggs)','568 g liquid egg whites','281 g 2% cottage cheese','4 g salt, 1 g black pepper, 1.5 g garlic powder'],
+ note:'Per portion: about 360 g cooked egg bake (weigh the whole bake, subtract the dish, and divide by 5). Fridge Mon to Wed; freeze Thu and Fri.'};
 const MEAL_BREAKFAST=[
  {name:'Stealth-Health Berry Overnight Oats',course:'breakfast',servings:2,cook:{kcal:430,p:34},
   items:[['Greek yogurt nonfat plain',250],['Cottage cheese 1%',200],['Milk skim',165],['Rolled oats, dry',80],['Chia seeds',20],['Frozen mixed berries',200]],
   note:'Per serving: about 255 g oat base and 100 g berries (whole jar about 455 g). Base only, no whey or maple. 160 ml fat-free milk. Prep about 10 min; no cook. Fridge at least 6 hours.'},
- {name:'Spinach, Turkey + Tomato Egg Bake',course:'breakfast',servings:4,cook:{kcal:430,p:50},
-  items:[['Ground turkey 93/7, raw',340],['Bell pepper',120],['Onion',75],['Egg, whole',300],['Liquid egg whites',454],['Cottage cheese 1%',225],['Spinach',120],['Tomato',150],['Shredded Mexican blend',80]],
-  note:'Per serving: about 360 g, one quarter of the bake. Turkey is 340 g raw (about 255 g cooked) from the shared sausage batch, plus about 120 g pepper and 75 g onion. Prep about 10 min, bake about 40 min.'},
+ MEAL_EGG,
  {name:'Smoky Chicken Breakfast Bowls',course:'breakfast',servings:2,cook:{kcal:480,p:50},
   items:[['Chicken breast, raw',340],['Bell pepper',120],['Onion',75],['Potato, baked',240],['Olive oil',5],['Black beans, canned, drained',80],['Onion',60],['Salsa',120],['Greek yogurt nonfat plain',100],['Tomato',150]],
   note:'Per serving: about 350 g bowl base (190 g chicken and veg, 120 g roasted potatoes, 40 g beans) and 215 g cold toppings (salsa, yogurt, tomatoes, 30 g pickled onion). Potatoes are the cooked weight. Prep about 15 min, cook about 30 min.'}];
@@ -79,7 +92,13 @@ const MEAL_COURSE_NAME={
  'whole foods lunch bowl':'lunch',
  'chick-fil-a egg white grill':'breakfast',
  'yogurt, granola & berry bowl':'snack',
- 'berry pb yogurt smoothie':'snack'};
+ 'berry pb yogurt smoothie':'snack',
+ 'sheet-pan chicken burrito bowls':'lunch',
+ 'chicken, potato + broccoli':'dinner',
+ 'turkey, sweet potato + green beans':'dinner',
+ 'sirloin, potato + zucchini peppers':'dinner',
+ 'pork tenderloin, sweet potato + broccoli':'dinner',
+ 'chicken thigh, potato + green beans':'dinner'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -124,7 +143,32 @@ const MEAL_SMOOTHIE={name:'Berry PB Yogurt Smoothie',course:'snack',servings:1,
  items:[['Greek yogurt nonfat plain',170],['Frozen mixed berries',80],['Milk 1%',120],['Peanut butter',15],['Rolled oats, dry',15]],
  lines:['170 g nonfat Greek yogurt','80 g frozen mixed berries','120 ml (1/2 cup) 1% milk','15 g peanut butter (about 1 tbsp)','15 g old-fashioned rolled oats'],
  note:'170 g nonfat Greek yogurt, 80 g frozen mixed berries, 120 ml (1/2 cup) 1% milk, 15 g peanut butter, 15 g rolled oats.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE]}
+const MEAL_SHEET_BOWL={name:'Sheet-Pan Chicken Burrito Bowls',course:'lunch',servings:5,cook:{kcal:550,p:52},
+ items:[['Chicken breast, raw',850],['Bell pepper',375],['Onion',190],['Olive oil',12],['Lime juice',30],['Brown rice, dry',225],['Black beans, canned, drained',312],['Onion',125],['Salsa',300],['Greek yogurt nonfat plain',250]],
+ lines:['850 g boneless skinless chicken breast, raw, cut in 3 cm pieces','375 g bell peppers, sliced','190 g red onion, sliced','12 g olive oil','7.5 g chili powder, 4 g cumin, 4 g smoked paprika, 2.5 g garlic powder, 6 g salt','30 g lime juice (1 lime)','225 g dry brown rice','312 g drained black beans','150 g red onion, thinly sliced, for pickles (125 g counted, 25 g per bowl)','120 g apple cider vinegar, 120 g water, 5 g salt, optional 5 g honey','300 g salsa','250 g plain nonfat Greek yogurt'],
+ note:'Per bowl: about 135 g cooked brown rice, about 62 g drained black beans, about 200 g cooked chicken, peppers, and onion, plus cold toppings packed separate (60 g salsa, 50 g plain nonfat Greek yogurt, 25 g pickled onions).'};
+const MEAL_DINNERS=[
+ {name:'Chicken, Potato + Broccoli',course:'dinner',servings:1,
+  items:[['Chicken breast, cooked',150],['Potato, baked',200],['Broccoli',250],['Butter',14]],
+  lines:['150 g cooked chicken breast','200 g skin-on potato, baked','250 g broccoli','14 g butter'],
+  note:'Mon dinner plate (cooked weights): 150 g cooked chicken breast, 200 g skin-on potato, 250 g broccoli, 14 g butter. Buy 400 g raw chicken breast for 2.'},
+ {name:'Turkey, Sweet Potato + Green Beans',course:'dinner',servings:1,
+  items:[['Ground turkey 93/7, cooked',170],['Sweet potato, baked',200],['Green beans',250],['Butter',7]],
+  lines:['170 g cooked 93% lean ground turkey','200 g baked sweet potato','250 g green beans','7 g butter'],
+  note:'Tue dinner plate (cooked weights): 170 g cooked 93% lean ground turkey, 200 g baked sweet potato, 250 g green beans, 7 g butter. Buy 450 g raw turkey for 2.'},
+ {name:'Sirloin, Potato + Zucchini Peppers',course:'dinner',servings:1,
+  items:[['Sirloin steak, cooked',150],['Potato, baked',200],['Zucchini',150],['Bell pepper',100],['Olive oil',7]],
+  lines:['150 g cooked sirloin steak','200 g skin-on potato','150 g zucchini','100 g bell pepper','7 g olive oil'],
+  note:'Wed dinner plate (cooked weights): 150 g cooked sirloin steak, 200 g skin-on potato, 150 g zucchini, 100 g bell pepper, 7 g olive oil. Buy 400 g raw sirloin for 2.'},
+ {name:'Pork Tenderloin, Sweet Potato + Broccoli',course:'dinner',servings:1,
+  items:[['Pork tenderloin, cooked',180],['Sweet potato, baked',200],['Broccoli',250],['Olive oil',10]],
+  lines:['180 g cooked pork tenderloin','200 g baked sweet potato','250 g broccoli','10 g olive oil'],
+  note:'Thu dinner plate (cooked weights): 180 g cooked pork tenderloin, 200 g baked sweet potato, 250 g broccoli, 10 g olive oil. Buy 480 g raw pork tenderloin for 2.'},
+ {name:'Chicken Thigh, Potato + Green Beans',course:'dinner',servings:1,
+  items:[['Chicken thigh, cooked',140],['Potato, baked',180],['Green beans',250],['Butter',7]],
+  lines:['140 g cooked boneless skinless chicken thigh','180 g skin-on potato','250 g green beans','7 g butter'],
+  note:'Fri dinner plate (cooked weights): 140 g cooked boneless skinless chicken thigh, 180 g skin-on potato, 250 g green beans, 7 g butter. Buy 360 g raw chicken thighs for 2.'}];
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
@@ -165,7 +209,7 @@ function mealRow(){const g=mealGroups();
  return `<h4>Meals</h4><div class="mcourses">${blocks}</div><button class="chip add" onclick="mealForm()">+ New meal</button>`}
 function mealSearch(words){return(S.meals||[]).filter(m=>words.every(w=>m.name.toLowerCase().includes(w))).map(m=>{const v=mealPer(m);
  return `<div class="row tap" onclick="mealPick('${m.id}')"><div><b>${esc(m.name)}</b><small>per serving · P${v.p} C${v.c} F${v.f} · <i class="sbadge mbadge">Meal</i></small></div><div class="rt">${v.kcal}</div></div>`}).join('')}
-function mealPick(id){document.querySelectorAll('.mmenu').forEach(el=>el.hidden=true);const m=mealById(id);if(!m)return;if(mealCourse(m)==='snack'&&typeof slotArm==='function')slotArm('s');const v=mealPer(m),c=m.label?mealCalc(m):null;
+function mealPick(id){document.querySelectorAll('.mmenu').forEach(el=>el.hidden=true);const m=mealById(id);if(!m)return;const slot=mealSlotKey(mealCourse(m));if(slot&&typeof slotArm==='function')slotArm(slot);const v=mealPer(m),c=m.label?mealCalc(m):null;
  modal(`<h3>${esc(m.name)} <i class="sbadge mbadge">Meal</i></h3><p class="muted">${v.kcal} kcal · P${v.p} C${v.c} F${v.f} per serving · recipe makes ${m.servings}</p>
  ${m.label?`<p class="muted">Using ${m.src==='cookbook'?'cookbook':'label'} numbers.${c&&c.total.kcal?` Ingredients add up to ${c.kcal} kcal · P${c.p} per serving.`:''}</p>`:m.cook?`<p class="muted">Cookbook says ${m.cook.kcal} kcal; ingredients add up to ${v.kcal}.</p>`:''}${m.note?`<p class="mnote">${esc(m.note)}</p>`:''}
  <label>Servings<div class="inl"><button class="btn sec sm" onclick="mealStep(-0.5)">−</button><input id="msv" type="number" inputmode="decimal" step="0.5" min="0.5" value="1" oninput="mealPrev('${id}')"><button class="btn sec sm" onclick="mealStep(0.5)">+</button></div></label>
