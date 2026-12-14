@@ -114,7 +114,7 @@ function renderFood(){const t=dayTotals(viewDate),g=S.settings,entries=S.log[vie
  $('#food').innerHTML=`
  <div class="datebar"><button onclick="shiftDay(-1)">‹</button><b>${viewDate===today()?'Today':new Date(viewDate+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b><button onclick="shiftDay(1)">›</button></div>
  <div class="card rings">${ring(t.kcal,g.kcal,'#22c55e','Calories','')}${ring(t.p,g.p,'#3b82f6','Protein','g')}${ring(t.c,g.c,'#f59e0b','Carbs','g')}${ring(t.f,g.f,'#a855f7','Fat','g')}</div>
- <p class="muted center">${Math.max(0,Math.round(g.kcal-t.kcal))} kcal · ${Math.max(0,Math.round(g.p-t.p))}g protein left</p>
+ <p class="dayline"><span class="muted">${Math.max(0,Math.round(g.kcal-t.kcal))} kcal · ${Math.max(0,Math.round(g.p-t.p))}g protein left</span><button type="button" class="btn sec sm" id="daycopy" onclick="copyDay()">Copy</button></p>
  <div class="card"><div class="inl fsr"><input id="fq" placeholder="🔍 Search foods…" oninput="searchFood()" autocomplete="off"><button class="btn sec scanb" onclick="scanOpen()" aria-label="Scan barcode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h2v14H3zm3 0h1v14H6zm2 0h2v14H8zm3 0h1v14h-1zm3 0h2v14h-2zm3 0h1v14h-1zm2 0h2v14h-2z"/></svg>Scan barcode</button></div><div id="fres"></div>
  ${quickHTML(quick)}
  ${mealRow()}
@@ -126,6 +126,29 @@ function renderFood(){const t=dayTotals(viewDate),g=S.settings,entries=S.log[vie
  ${S.weights.length?`<p class="muted">Latest ${wMA().at(-1).w} ${g.unit} · 7-day avg ${r1(wMA().at(-1).ma)}</p><div class="chart"><canvas id="wchart"></canvas></div>${weighList()}`:'<p class="muted">No entries yet.</p>'}</div>
  ${goalCard()}`;
  if(S.weights.length)drawWeight()}
+function fmtKcal(n){const v=Math.round(+n||0),s=String(Math.abs(v));return (v<0?'-':'')+(s.length>=4?s.replace(/\B(?=(\d{3})+(?!\d))/g,','):s)}
+function dayHead(iso){const d=new Date(iso+'T12:00'),wk=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()],mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];return wk+' '+mo+' '+d.getDate()+', '+d.getFullYear()}
+function dayAmt(e){if(e.meal)return e.sv+' serving'+(e.sv===1?'':'s');return e.g+' g'}
+function dayMacros(p,c,f){return 'P '+Math.round(+p||0)+' C '+Math.round(+c||0)+' F '+Math.round(+f||0)}
+function dayCopyText(iso){const g=S.settings||{},entries=S.log[iso]||[],t=entries.reduce((a,e)=>({kcal:a.kcal+(+e.kcal||0),p:a.p+(+e.p||0),c:a.c+(+e.c||0),f:a.f+(+e.f||0)}),{kcal:0,p:0,c:0,f:0});
+ const kcalLeft=(+g.kcal||0)-t.kcal,pLeft=(+g.p||0)-t.p;
+ const kcalNum=fmtKcal(Math.abs(Math.round(kcalLeft))),pNum=String(Math.abs(Math.round(pLeft)));
+ const left=kcalLeft<0&&pLeft<0?'Over: '+kcalNum+' kcal, Over: '+pNum+' g protein':kcalLeft<0?'Over: '+kcalNum+' kcal, '+pNum+' g protein':pLeft<0?'Left: '+kcalNum+' kcal, Over: '+pNum+' g protein':'Left: '+kcalNum+' kcal, '+pNum+' g protein';
+ const known=new Set(SLOT_ORDER),extra=[];
+ entries.forEach(e=>{const s=e.slot||'s';if(!known.has(s)&&!extra.includes(s))extra.push(s)});
+ const lines=['FitCoach, '+dayHead(iso),fmtKcal(t.kcal)+' / '+fmtKcal(g.kcal)+' kcal | P '+Math.round(t.p)+'/'+Math.round(+g.p||0)+' g | C '+Math.round(t.c)+'/'+Math.round(+g.c||0)+' g | F '+Math.round(t.f)+'/'+Math.round(+g.f||0)+' g',left,''];
+ [...SLOT_ORDER,...extra].forEach(s=>{const L=entries.filter(e=>(e.slot||'s')===s),name=SLOT_NAMES[s]||s;
+  if(!L.length){lines.push(name+': not logged yet');return}
+  const sum=L.reduce((a,e)=>({kcal:a.kcal+(+e.kcal||0),p:a.p+(+e.p||0),c:a.c+(+e.c||0),f:a.f+(+e.f||0)}),{kcal:0,p:0,c:0,f:0});
+  lines.push(name+': '+fmtKcal(sum.kcal)+' kcal | '+dayMacros(sum.p,sum.c,sum.f));
+  L.forEach(e=>lines.push('- '+e.name+', '+dayAmt(e)+': '+fmtKcal(e.kcal)+' kcal | '+dayMacros(e.p,e.c,e.f)))});
+ return lines.join('\n')}
+function copyFallback(text){const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,text.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}ta.remove();return ok}
+function copyMark(){const b=$('#daycopy');if(!b){toast('Copied');return}b.textContent='Copied';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Copy'},2000)}
+async function copyDay(){const text=dayCopyText(viewDate);let ok=false;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true}}catch(e){ok=false}
+ if(!ok)ok=copyFallback(text);
+ if(ok)copyMark();else toast('Could not copy.')}
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function shiftDay(n){const d=new Date(viewDate+'T12:00');d.setDate(d.getDate()+n);viewDate=d.toLocaleDateString('en-CA');renderFood()}
 function searchFood(){const q=$('#fq').value.toLowerCase().trim();if(!q){$('#fres').innerHTML='';return}
