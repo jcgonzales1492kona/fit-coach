@@ -98,7 +98,8 @@ const MEAL_COURSE_NAME={
  'turkey, sweet potato + green beans':'dinner',
  'sirloin, potato + zucchini peppers':'dinner',
  'pork tenderloin, sweet potato + broccoli':'dinner',
- 'chicken thigh, potato + green beans':'dinner'};
+ 'chicken thigh, potato + green beans':'dinner',
+ 'egg bake burrito':'breakfast'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -168,7 +169,11 @@ const MEAL_DINNERS=[
   items:[['Chicken thigh, cooked',140],['Potato, baked',180],['Green beans',250],['Butter',7]],
   lines:['140 g cooked boneless skinless chicken thigh','180 g skin-on potato','250 g green beans','7 g butter'],
   note:'Fri dinner plate (cooked weights): 140 g cooked boneless skinless chicken thigh, 180 g skin-on potato, 250 g green beans, 7 g butter. Buy 360 g raw chicken thighs for 2.'}];
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS]}
+/* Half a serving is one tenth of the 5 portion egg bake. The tortilla is 100 g. */
+const MEAL_EGG_BURRITO={name:'Egg Bake Burrito',course:'breakfast',servings:1,
+ items:[['Ground turkey 93/7, raw',42.5],['Bell pepper',19],['Onion',9.5],['Spinach',15],['Tomato',19],['Shredded Mexican blend',10],['Egg, whole',37.5],['Liquid egg whites',56.8],['Cottage cheese 2%',28.1],['Carb Balance Burrito Tortillas',100]],
+ note:'Half a serving of Spinach, Turkey + Tomato Egg Bake, as half the recipe grams, plus 100 g Carb Balance Burrito Tortillas.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
