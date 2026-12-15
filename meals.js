@@ -99,7 +99,11 @@ const MEAL_COURSE_NAME={
  'sirloin, potato + zucchini peppers':'dinner',
  'pork tenderloin, sweet potato + broccoli':'dinner',
  'chicken thigh, potato + green beans':'dinner',
- 'egg bake burrito':'breakfast'};
+ 'egg bake burrito':'breakfast',
+ 'wendy\'s spicy chicken sandwich':'lunch',
+ 'wendy\'s fries, small':'lunch',
+ 'wendy\'s fries, medium':'lunch',
+ 'wendy\'s fries, large':'lunch'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -173,7 +177,20 @@ const MEAL_DINNERS=[
 const MEAL_EGG_BURRITO={name:'Egg Bake Burrito',course:'breakfast',servings:1,
  items:[['Ground turkey 93/7, raw',42.5],['Bell pepper',19],['Onion',9.5],['Spinach',15],['Tomato',19],['Shredded Mexican blend',10],['Egg, whole',37.5],['Liquid egg whites',56.8],['Cottage cheese 2%',28.1],['Carb Balance Burrito Tortillas',100]],
  note:'Half a serving of Spinach, Turkey + Tomato Egg Bake, as half the recipe grams, plus 100 g Carb Balance Burrito Tortillas.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO]}
+const MEAL_WENDYS=[
+ {name:"Wendy's Spicy Chicken Sandwich",course:'lunch',servings:1,
+  items:[["Wendy's Spicy Chicken Sandwich",253]],
+  note:'One Spicy Chicken Sandwich. Official Wendy\'s numbers: 560 kcal, 28 g protein, 55 g carbs, 26 g fat.'},
+ {name:"Wendy's Fries, Small",course:'lunch',servings:1,
+  items:[["Wendy's Natural-Cut Fries, Small",108]],
+  note:'One small Natural-Cut Fries. Official Wendy\'s numbers: 260 kcal, 4 g protein, 35 g carbs, 12 g fat.'},
+ {name:"Wendy's Fries, Medium",course:'lunch',servings:1,
+  items:[["Wendy's Natural-Cut Fries, Medium",100]],
+  note:'One medium Natural-Cut Fries. Official Wendy\'s numbers: 350 kcal, 5 g protein, 47 g carbs, 16 g fat. Wendy\'s does not publish a gram weight, so this logs 100 g as one serving.'},
+ {name:"Wendy's Fries, Large",course:'lunch',servings:1,
+  items:[["Wendy's Natural-Cut Fries, Large",100]],
+  note:'One large Natural-Cut Fries. Official Wendy\'s numbers: 470 kcal, 7 g protein, 63 g carbs, 21 g fat. Wendy\'s does not publish a gram weight, so this logs 100 g as one serving.'}];
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
