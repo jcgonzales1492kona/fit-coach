@@ -183,7 +183,15 @@ Whole Foods Broccoli Crunch with Bacon|230.1|7.1|13.3|16.8
 Chick-fil-A Egg White Grill|174.4|15.7|16.86|4.65
 Private Selection Decadent Clusters Granola (Chocolate & Coarse Sea Salt)|433.3|6.67|66.67|13.33
 Brown rice, dry|367|7.5|76.3|3.2
-Carb Balance Burrito Tortillas|110|10|32|6`;
+Carb Balance Burrito Tortillas|110|10|32|6
+Wendy's Spicy Chicken Sandwich|221.3|11.07|21.74|10.28
+Wendy's Natural-Cut Fries, Small|241|3.7|32.4|11.1
+Wendy's Natural-Cut Fries, Medium|350|5|47|16
+Wendy's Natural-Cut Fries, Large|470|7|63|21`;
+/* Wendy's calories, protein, carbs, and fat are the US NutritionServices values behind order.wendys.com (15 Dec 2026). That service returns servingSize 0, and the order pages do not list grams.
+   Spicy Chicken Sandwich weight, 253 g, is from Chomp (https://chompfit.com/menus/wendys/spicy-chicken-sandwich/), not from wendys.com.
+   Small Natural-Cut Fries weight, 108 g, is from FatSecret (https://foods.fatsecret.com/calories-nutrition/wendys/natural-cut-fries-small), not from wendys.com.
+   Medium and Large fry weights are not published. Those foods use the official per-item numbers as the per 100 g values, and the quick-add logs 100 g as one menu serving. */
 const FOODS=FOODS_RAW.split('\n').map((l,i)=>{const[n,k,p,c,f]=l.split('|');return{id:'b'+i,name:n,kcal:+k,p:+p,c:+c,f:+f}});
 // exercises: name|primary muscle|type(c=compound,i=isolation)
 const EX_RAW=`Barbell Bench Press|chest|c
