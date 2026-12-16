@@ -93,6 +93,7 @@ const MEAL_COURSE_NAME={
  'chick-fil-a egg white grill':'breakfast',
  'yogurt, granola & berry bowl':'snack',
  'berry pb yogurt smoothie':'snack',
+ 'pb berry oat smoothie':'breakfast',
  'sheet-pan chicken burrito bowls':'lunch',
  'chicken, potato + broccoli':'dinner',
  'turkey, sweet potato + green beans':'dinner',
@@ -144,6 +145,10 @@ const MEAL_CFA={name:'Chick-fil-A Egg White Grill',course:'breakfast',servings:1
 const MEAL_GRANOLA_BOWL={name:'Yogurt, Granola & Berry Bowl',course:'snack',servings:1,
  items:[['Greek yogurt nonfat plain',170],['Private Selection Decadent Clusters Granola (Chocolate & Coarse Sea Salt)',30],['Frozen mixed berries',70]],
  note:'170 g nonfat Greek yogurt, 30 g Private Selection Decadent Clusters Granola, 70 g frozen mixed berries.'};
+const MEAL_PB_BERRY={name:'PB Berry Oat Smoothie',course:'breakfast',servings:1,
+ items:[['Greek yogurt nonfat plain',200],['Frozen mixed berries',150],['Milk 2%',150],['Rolled oats, dry',30],['Peanut butter',16],['Honey',7]],
+ lines:['200 g nonfat plain Greek yogurt','150 g frozen berries','150 g 2% milk','30 g oats','16 g peanut butter','7 g honey'],
+ note:'1 serving: 200 g nonfat plain Greek yogurt, 150 g frozen berries, 150 g 2% milk, 30 g rolled oats, 16 g peanut butter, 7 g honey.'};
 const MEAL_SMOOTHIE={name:'Berry PB Yogurt Smoothie',course:'snack',servings:1,
  items:[['Greek yogurt nonfat plain',170],['Frozen mixed berries',80],['Milk 1%',120],['Peanut butter',15],['Rolled oats, dry',15]],
  lines:['170 g nonfat Greek yogurt','80 g frozen mixed berries','120 ml (1/2 cup) 1% milk','15 g peanut butter (about 1 tbsp)','15 g old-fashioned rolled oats'],
@@ -190,7 +195,7 @@ const MEAL_WENDYS=[
  {name:"Wendy's Fries, Large",course:'lunch',servings:1,
   items:[["Wendy's Natural-Cut Fries, Large",100]],
   note:'One large Natural-Cut Fries. Official Wendy\'s numbers: 470 kcal, 7 g protein, 63 g carbs, 21 g fat. Wendy\'s does not publish a gram weight, so this logs 100 g as one serving.'}];
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS]}
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}

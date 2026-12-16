@@ -2,6 +2,9 @@
    A meal with no method in the source stays marked incomplete. */
 let recipeSel='';
 const RECIPE_STEPS={
+ 'pb berry oat smoothie':[
+  'Blend the oats on their own first.',
+  'Add the rest and blend until smooth.'],
  'berry pb yogurt smoothie':[
   'Pulse the 15 g rolled oats in the blender for a few seconds first if you want a smoother texture.',
   'Add the yogurt, frozen berries, milk, and peanut butter, then blend until thick and smooth. Add a splash of water or extra milk if needed to blend.'],
