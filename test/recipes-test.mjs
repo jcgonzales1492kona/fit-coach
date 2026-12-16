@@ -22,7 +22,7 @@ const pop=cards.find(c=>c.name==='Jalapeño Popper Mac N Cheese');
 assert(pop&&pop.steps&&pop.steps.length===7,'jalapeño has the saved method');
 const note=pop.model.note.toLowerCase();
 pop.steps.forEach(s=>assert(note.includes(s.replace(/\.$/,'').toLowerCase()),'step is in the note: '+s));
-const withSteps=new Set(['Jalapeño Popper Mac N Cheese','Berry Peanut Butter Overnight Oats','Berry PB Yogurt Smoothie','Spinach, Turkey + Tomato Egg Bake','Sheet-Pan Chicken Burrito Bowls','Chicken, Potato + Broccoli','Turkey, Sweet Potato + Green Beans','Sirloin, Potato + Zucchini Peppers','Pork Tenderloin, Sweet Potato + Broccoli','Chicken Thigh, Potato + Green Beans']);
+const withSteps=new Set(['Jalapeño Popper Mac N Cheese','Berry Peanut Butter Overnight Oats','Berry PB Yogurt Smoothie','PB Berry Oat Smoothie','Spinach, Turkey + Tomato Egg Bake','Sheet-Pan Chicken Burrito Bowls','Chicken, Potato + Broccoli','Turkey, Sweet Potato + Green Beans','Sirloin, Potato + Zucchini Peppers','Pork Tenderloin, Sweet Potato + Broccoli','Chicken Thigh, Potato + Green Beans']);
 cards.filter(c=>!withSteps.has(c.name)).forEach(c=>assert(!c.steps,'no invented method for '+c.name));
 assert(!recipeSteps('Stealth-Health Berry Overnight Oats'),'oats stay without steps');
 const jar=cards.find(c=>c.name==='Berry Peanut Butter Overnight Oats');
