@@ -187,11 +187,17 @@ Carb Balance Burrito Tortillas|110|10|32|6
 Wendy's Spicy Chicken Sandwich|221.3|11.07|21.74|10.28
 Wendy's Natural-Cut Fries, Small|241|3.7|32.4|11.1
 Wendy's Natural-Cut Fries, Medium|350|5|47|16
-Wendy's Natural-Cut Fries, Large|470|7|63|21`;
+Wendy's Natural-Cut Fries, Large|470|7|63|21
+Butterscotch Caramel Whole Milk Latte (16 oz)|67.1|2.66|8.52|2.66
+Cheese Danish (cafe)|374|8|37.2|21.9
+Bacon, Egg & Cheese with Chipotle Mayo|326|11.7|21.1|22`;
 /* Wendy's calories, protein, carbs, and fat are the US NutritionServices values behind order.wendys.com (15 Dec 2026). That service returns servingSize 0, and the order pages do not list grams.
    Spicy Chicken Sandwich weight, 253 g, is from Chomp (https://chompfit.com/menus/wendys/spicy-chicken-sandwich/), not from wendys.com.
    Small Natural-Cut Fries weight, 108 g, is from FatSecret (https://foods.fatsecret.com/calories-nutrition/wendys/natural-cut-fries-small), not from wendys.com.
-   Medium and Large fry weights are not published. Those foods use the official per-item numbers as the per 100 g values, and the quick-add logs 100 g as one menu serving. */
+   Medium and Large fry weights are not published. Those foods use the official per-item numbers as the per 100 g values, and the quick-add logs 100 g as one menu serving.
+   Cafe breakfast, 18 Dec 2026. Latte is USDA SR Legacy whole milk FDC 171265 (14 fl oz = 427 g), espresso FDC 171891 (2 fl oz = 59.2 g), and butterscotch or caramel topping FDC 168841 (2 tbsp = 41 g). Serving 527.2 g is 354 kcal, P14, C44.9, F14.
+   Cheese danish is USDA SR Legacy FDC 172754: 374 kcal, 8 g protein, 37.2 g carbs, 21.9 g fat per 100 g. One pastry is the USDA portion of 71 g: 266 kcal, P5.7, C26.4, F15.5.
+   Sandwich is USDA SR Legacy croissant with egg, cheese, and bacon FDC 173269 (1 item = 128 g) plus Hellmann's chipotle mayonnaise FDC 2302888 (1 tbsp = 13 g, 692 kcal, 0 g protein, 7.69 g carbs, 76.92 g fat per 100 g). Serving 141 g is 460 kcal, P16.5, C29.8, F31. */
 const FOODS=FOODS_RAW.split('\n').map((l,i)=>{const[n,k,p,c,f]=l.split('|');return{id:'b'+i,name:n,kcal:+k,p:+p,c:+c,f:+f}});
 // exercises: name|primary muscle|type(c=compound,i=isolation)
 const EX_RAW=`Barbell Bench Press|chest|c

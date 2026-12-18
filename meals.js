@@ -104,7 +104,10 @@ const MEAL_COURSE_NAME={
  'wendy\'s spicy chicken sandwich':'lunch',
  'wendy\'s fries, small':'lunch',
  'wendy\'s fries, medium':'lunch',
- 'wendy\'s fries, large':'lunch'};
+ 'wendy\'s fries, large':'lunch',
+ 'butterscotch caramel whole milk latte (16 oz)':'breakfast',
+ 'cheese danish':'breakfast',
+ 'bacon, egg & cheese with chipotle mayo':'breakfast'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -195,7 +198,17 @@ const MEAL_WENDYS=[
  {name:"Wendy's Fries, Large",course:'lunch',servings:1,
   items:[["Wendy's Natural-Cut Fries, Large",100]],
   note:'One large Natural-Cut Fries. Official Wendy\'s numbers: 470 kcal, 7 g protein, 63 g carbs, 21 g fat. Wendy\'s does not publish a gram weight, so this logs 100 g as one serving.'}];
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS]}
+const MEAL_CAFE=[
+ {name:'Butterscotch Caramel Whole Milk Latte (16 oz)',course:'breakfast',servings:1,
+  items:[['Butterscotch Caramel Whole Milk Latte (16 oz)',527.2]],
+  note:'16 oz cafe latte: 14 fl oz whole milk, a double shot of espresso (2 fl oz), and 2 tbsp butterscotch caramel topping. One serving is 527.2 g: 354 kcal, 14 g protein, 44.9 g carbs, 14 g fat.'},
+ {name:'Cheese Danish',course:'breakfast',servings:1,
+  items:[['Cheese Danish (cafe)',71]],
+  note:'One cheese danish, the USDA pastry portion of 71 g: 266 kcal, 5.7 g protein, 26.4 g carbs, 15.5 g fat.'},
+ {name:'Bacon, Egg & Cheese with Chipotle Mayo',course:'breakfast',servings:1,
+  items:[['Bacon, Egg & Cheese with Chipotle Mayo',141]],
+  note:'One croissant with egg, cheese, and bacon (128 g) plus 1 tbsp chipotle mayonnaise (13 g). One serving is 141 g: 460 kcal, 16.5 g protein, 29.8 g carbs, 31 g fat.'}];
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS,...MEAL_CAFE]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
