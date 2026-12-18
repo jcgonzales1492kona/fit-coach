@@ -1,0 +1,41 @@
+import vm from 'node:vm';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const ctx={S:{meals:[],mig:{mealSeed:1,mealSeedCookbook4:1,mealSeedBurrito:1,mealDropPlainZiti:1,mealCompute:1},log:{'2026-12-18':[{name:'Example oats',kcal:100}]},weights:[{d:'2026-12-18',w:186}],c180:{v:1},holiday50:{v:1},settings:{kcal:1900,p:145,c:195,f:60}},saves:0};
+ctx.save=()=>{ctx.saves++};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),ctx,{filename:'data.js'});
+vm.runInContext('function foodById(id){return FOODS.find(f=>f.id===id)}',ctx);
+vm.runInContext(fs.readFileSync(path.join(root,'meals.js'),'utf8'),ctx,{filename:'meals.js'});
+const FOODS=vm.runInContext('FOODS',ctx);
+const mealEnsureShipped=vm.runInContext('mealEnsureShipped',ctx);
+const mealPer=vm.runInContext('mealPer',ctx);
+const mealCourse=vm.runInContext('mealCourse',ctx);
+let pass=0,fail=0;
+function assert(c,m){if(c){pass++;return}fail++;console.error('FAIL:',m)}
+function eq(a,b,m){assert(a===b,m+' (got '+JSON.stringify(a)+', want '+JSON.stringify(b)+')')}
+const before={log:JSON.stringify(ctx.S.log),kcal:ctx.S.settings.kcal};
+mealEnsureShipped();
+mealEnsureShipped();
+const rows=ctx.S.meals.filter(m=>m.name==='The Gaelic Chicken');
+eq(rows.length,1,'the plate is added once');
+eq(mealCourse(rows[0]),'lunch','it is lunch');
+eq(rows[0].servings,1,'it is one serving');
+eq(FOODS.find(f=>f.id===rows[0].items[0].fid).name,'The Gaelic Chicken','it logs its own food');
+assert(Math.abs(rows[0].items[0].g-623.25)<1e-6,'full plate weight');
+const v=mealPer(rows[0]);
+eq(v.kcal,956,'plate calories');
+eq(v.p,61.8,'plate protein');
+eq(v.c,60.3,'plate carbs');
+eq(v.f,53.5,'plate fat');
+assert(rows[0].note.includes('956 kcal')&&rows[0].note.includes('623.25 g'),'the note states the plate');
+assert(!/[\u2013\u2014]/.test(rows[0].note),'no dash in the note');
+const latte=ctx.S.meals.find(m=>m.name==='Butterscotch Caramel Whole Milk Latte (16 oz)');
+eq(mealPer(latte).kcal,354,'the cafe latte stays');
+eq(JSON.stringify(ctx.S.log),before.log,'the food log stays');
+eq(ctx.S.settings.kcal,before.kcal,'targets stay');
+console.log(fail?`failed ${fail}, passed ${pass}`:`passed ${pass}`);
+process.exit(fail?1:0);

@@ -107,7 +107,8 @@ const MEAL_COURSE_NAME={
  'wendy\'s fries, large':'lunch',
  'butterscotch caramel whole milk latte (16 oz)':'breakfast',
  'cheese danish':'breakfast',
- 'bacon, egg & cheese with chipotle mayo':'breakfast'};
+ 'bacon, egg & cheese with chipotle mayo':'breakfast',
+ 'the gaelic chicken':'lunch'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -208,7 +209,10 @@ const MEAL_CAFE=[
  {name:'Bacon, Egg & Cheese with Chipotle Mayo',course:'breakfast',servings:1,
   items:[['Bacon, Egg & Cheese with Chipotle Mayo',141]],
   note:'One croissant with egg, cheese, and bacon (128 g) plus 1 tbsp chipotle mayonnaise (13 g). One serving is 141 g: 460 kcal, 16.5 g protein, 29.8 g carbs, 31 g fat.'}];
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS,...MEAL_CAFE]}
+const MEAL_GAELIC={name:'The Gaelic Chicken',course:'lunch',servings:1,
+ items:[['The Gaelic Chicken',623.25]],
+ note:'Full plate: 203 g breaded chicken breast, 210 g mashed potatoes, 16.2 g cooked bacon (2 slices), 156 g cooked Brussels sprouts (1 cup), and lemon caper sauce (14.2 g butter, 15.25 g lemon juice, 8.6 g capers). One serving is 623.25 g: 956 kcal, 61.8 g protein, 60.3 g carbs, 53.5 g fat.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS,...MEAL_CAFE,MEAL_GAELIC]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
