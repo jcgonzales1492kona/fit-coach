@@ -1,0 +1,48 @@
+import vm from 'node:vm';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const ctx={S:{meals:[],mig:{mealSeed:1,mealSeedCookbook4:1,mealSeedBurrito:1,mealDropPlainZiti:1,mealCompute:1},log:{'2026-12-19':[{name:'Example oats',kcal:100}]},weights:[{d:'2026-12-19',w:186}],c180:{v:1},holiday50:{v:1},settings:{kcal:1900,p:145,c:195,f:60}},saves:0};
+ctx.save=()=>{ctx.saves++};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),ctx,{filename:'data.js'});
+vm.runInContext('function foodById(id){return FOODS.find(f=>f.id===id)}',ctx);
+vm.runInContext(fs.readFileSync(path.join(root,'meals.js'),'utf8'),ctx,{filename:'meals.js'});
+const FOODS=vm.runInContext('FOODS',ctx);
+const mealEnsureShipped=vm.runInContext('mealEnsureShipped',ctx);
+const mealPer=vm.runInContext('mealPer',ctx);
+const mealCourse=vm.runInContext('mealCourse',ctx);
+let pass=0,fail=0;
+function assert(c,m){if(c){pass++;return}fail++;console.error('FAIL:',m)}
+function eq(a,b,m){assert(a===b,m+' (got '+JSON.stringify(a)+', want '+JSON.stringify(b)+')')}
+const pita=FOODS.find(f=>f.name==='Pita bread, white');
+eq(pita.kcal,275,'pita calories');
+eq(pita.p,9.1,'pita protein');
+eq(pita.c,55.7,'pita carbs');
+eq(pita.f,1.2,'pita fat');
+const hummus=FOODS.find(f=>f.name==='Hummus');
+eq(hummus.kcal,166,'existing hummus stays');
+const before={log:JSON.stringify(ctx.S.log),kcal:ctx.S.settings.kcal};
+mealEnsureShipped();
+mealEnsureShipped();
+const rows=ctx.S.meals.filter(m=>m.name==='Homemade Chicken Hummus Flatbread Plate');
+eq(rows.length,1,'the plate is added once');
+eq(mealCourse(rows[0]),'dinner','it is dinner');
+eq(rows[0].servings,1,'it is one serving');
+const grams=rows[0].items.map(it=>FOODS.find(f=>f.id===it.fid).name+' '+it.g).join('|');
+eq(grams,'Chicken breast, cooked 140|Pita bread, white 50|Hummus 30|Broccoli 150|Tomato 50|Potato, baked 75|Olive oil 4','component grams');
+const v=mealPer(rows[0]);
+eq(v.kcal,583,'plate calories');
+eq(v.p,56.8,'plate protein');
+eq(v.c,59.7,'plate carbs');
+eq(v.f,13.3,'plate fat');
+assert(rows[0].note.includes('583 kcal, 56.8 g protein, 59.7 g carbs, 13.3 g fat'),'the note states the totals');
+assert(!/[\u2013\u2014]/.test(rows[0].note),'no dash in the note');
+const gaelic=ctx.S.meals.find(m=>m.name==='The Gaelic Chicken');
+eq(mealPer(gaelic).kcal,956,'the Gaelic chicken stays');
+eq(JSON.stringify(ctx.S.log),before.log,'the food log stays');
+eq(ctx.S.settings.kcal,before.kcal,'targets stay');
+console.log(fail?`failed ${fail}, passed ${pass}`:`passed ${pass}`);
+process.exit(fail?1:0);

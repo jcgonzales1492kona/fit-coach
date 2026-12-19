@@ -108,7 +108,8 @@ const MEAL_COURSE_NAME={
  'butterscotch caramel whole milk latte (16 oz)':'breakfast',
  'cheese danish':'breakfast',
  'bacon, egg & cheese with chipotle mayo':'breakfast',
- 'the gaelic chicken':'lunch'};
+ 'the gaelic chicken':'lunch',
+ 'homemade chicken hummus flatbread plate':'dinner'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -212,7 +213,10 @@ const MEAL_CAFE=[
 const MEAL_GAELIC={name:'The Gaelic Chicken',course:'lunch',servings:1,
  items:[['The Gaelic Chicken',623.25]],
  note:'Full plate: 203 g breaded chicken breast, 210 g mashed potatoes, 16.2 g cooked bacon (2 slices), 156 g cooked Brussels sprouts (1 cup), and lemon caper sauce (14.2 g butter, 15.25 g lemon juice, 8.6 g capers). One serving is 623.25 g: 956 kcal, 61.8 g protein, 60.3 g carbs, 53.5 g fat.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS,...MEAL_CAFE,MEAL_GAELIC]}
+const MEAL_FLATBREAD={name:'Homemade Chicken Hummus Flatbread Plate',course:'dinner',servings:1,
+ items:[['Chicken breast, cooked',140],['Pita bread, white',50],['Hummus',30],['Broccoli',150],['Tomato',50],['Potato, baked',75],['Olive oil',4]],
+ note:'1 serving: 140 g cooked chicken breast, 50 g pita bread, 30 g hummus, 150 g broccoli, 50 g tomatoes, 75 g roasted potato, and 4 g olive oil. 583 kcal, 56.8 g protein, 59.7 g carbs, 13.3 g fat.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS,...MEAL_CAFE,MEAL_GAELIC,MEAL_FLATBREAD]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
