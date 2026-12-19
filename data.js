@@ -191,7 +191,8 @@ Wendy's Natural-Cut Fries, Large|470|7|63|21
 Butterscotch Caramel Whole Milk Latte (16 oz)|67.1|2.66|8.52|2.66
 Cheese Danish (cafe)|374|8|37.2|21.9
 Bacon, Egg & Cheese with Chipotle Mayo|326|11.7|21.1|22
-The Gaelic Chicken|153.4|9.92|9.68|8.58`;
+The Gaelic Chicken|153.4|9.92|9.68|8.58
+Pita bread, white|275|9.1|55.7|1.2`;
 /* Wendy's calories, protein, carbs, and fat are the US NutritionServices values behind order.wendys.com (15 Dec 2026). That service returns servingSize 0, and the order pages do not list grams.
    Spicy Chicken Sandwich weight, 253 g, is from Chomp (https://chompfit.com/menus/wendys/spicy-chicken-sandwich/), not from wendys.com.
    Small Natural-Cut Fries weight, 108 g, is from FatSecret (https://foods.fatsecret.com/calories-nutrition/wendys/natural-cut-fries-small), not from wendys.com.
@@ -199,7 +200,8 @@ The Gaelic Chicken|153.4|9.92|9.68|8.58`;
    Cafe breakfast, 18 Dec 2026. Latte is USDA SR Legacy whole milk FDC 171265 (14 fl oz = 427 g), espresso FDC 171891 (2 fl oz = 59.2 g), and butterscotch or caramel topping FDC 168841 (2 tbsp = 41 g). Serving 527.2 g is 354 kcal, P14, C44.9, F14.
    Cheese danish is USDA SR Legacy FDC 172754: 374 kcal, 8 g protein, 37.2 g carbs, 21.9 g fat per 100 g. One pastry is the USDA portion of 71 g: 266 kcal, P5.7, C26.4, F15.5.
    Sandwich is USDA SR Legacy croissant with egg, cheese, and bacon FDC 173269 (1 item = 128 g) plus Hellmann's chipotle mayonnaise FDC 2302888 (1 tbsp = 13 g, 692 kcal, 0 g protein, 7.69 g carbs, 76.92 g fat per 100 g). Serving 141 g is 460 kcal, P16.5, C29.8, F31.
-   The Gaelic Chicken full plate, 18 Dec 2026, from USDA SR Legacy portions. Breaded chicken breast FDC 170756, 1 breast with skin and breading, 203 g (230 kcal, 23.51 g protein, 6.03 g carbs, 12.44 g fat per 100 g). Mashed potatoes FDC 168555, 1 cup, 210 g (113 kcal, 1.86 g protein, 16.81 g carbs, 4.22 g fat per 100 g). Bacon FDC 167914, 2 cooked slices, 16.2 g (548 kcal, 35.73 g protein, 1.35 g carbs, 43.27 g fat per 100 g). Brussels sprouts FDC 169971, 1 cup cooked, 156 g (36 kcal, 2.55 g protein, 7.1 g carbs, 0.5 g fat per 100 g). Lemon caper sauce: butter FDC 173430, 1 tbsp, 14.2 g (717 kcal, 0.85 g protein, 0.06 g carbs, 81.11 g fat per 100 g); lemon juice FDC 167747, 1 tbsp, 15.25 g, half of the 30.5 g fl oz (22 kcal, 0.35 g protein, 6.9 g carbs, 0.24 g fat per 100 g); capers FDC 172238, 1 tbsp drained, 8.6 g (23 kcal, 2.36 g protein, 4.89 g carbs, 0.86 g fat per 100 g). Plate weight 623.25 g. Totals 956 kcal, 61.8 g protein, 60.3 g carbs, 53.5 g fat. */
+   The Gaelic Chicken full plate, 18 Dec 2026, from USDA SR Legacy portions. Breaded chicken breast FDC 170756, 1 breast with skin and breading, 203 g (230 kcal, 23.51 g protein, 6.03 g carbs, 12.44 g fat per 100 g). Mashed potatoes FDC 168555, 1 cup, 210 g (113 kcal, 1.86 g protein, 16.81 g carbs, 4.22 g fat per 100 g). Bacon FDC 167914, 2 cooked slices, 16.2 g (548 kcal, 35.73 g protein, 1.35 g carbs, 43.27 g fat per 100 g). Brussels sprouts FDC 169971, 1 cup cooked, 156 g (36 kcal, 2.55 g protein, 7.1 g carbs, 0.5 g fat per 100 g). Lemon caper sauce: butter FDC 173430, 1 tbsp, 14.2 g (717 kcal, 0.85 g protein, 0.06 g carbs, 81.11 g fat per 100 g); lemon juice FDC 167747, 1 tbsp, 15.25 g, half of the 30.5 g fl oz (22 kcal, 0.35 g protein, 6.9 g carbs, 0.24 g fat per 100 g); capers FDC 172238, 1 tbsp drained, 8.6 g (23 kcal, 2.36 g protein, 4.89 g carbs, 0.86 g fat per 100 g). Plate weight 623.25 g. Totals 956 kcal, 61.8 g protein, 60.3 g carbs, 53.5 g fat.
+   Pita bread, white is USDA SR Legacy FDC 174915, Bread, pita, white, enriched: 275 kcal, 9.1 g protein, 55.7 g carbs, 1.2 g fat per 100 g. Hummus was already in Foods and was not changed. */
 const FOODS=FOODS_RAW.split('\n').map((l,i)=>{const[n,k,p,c,f]=l.split('|');return{id:'b'+i,name:n,kcal:+k,p:+p,c:+c,f:+f}});
 // exercises: name|primary muscle|type(c=compound,i=isolation)
 const EX_RAW=`Barbell Bench Press|chest|c
