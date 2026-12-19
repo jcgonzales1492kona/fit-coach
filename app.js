@@ -122,7 +122,7 @@ function renderFood(){const t=dayTotals(viewDate),g=S.settings,entries=S.log[vie
  ${slotLogCard(entries)}
  ${typeof trendStatusCard==='function'?trendStatusCard(viewDate):''}
  ${trendCard()}
- <div class="card" id="foodweight"><h3>Body weight</h3><p class="muted">Type today's number.</p><div class="inl"><input id="bw" type="text" inputmode="decimal" autocomplete="off" placeholder="Weight (${g.unit})"><button class="btn" onclick="addWeight()">Log</button></div>
+ <div class="card" id="foodweight"><div class="whead"><h3>Body weight</h3><button type="button" class="btn sec sm" id="weightcopy" onclick="copyWeight()">Copy</button></div><p class="muted">Type today's number.</p><div class="inl"><input id="bw" type="text" inputmode="decimal" autocomplete="off" placeholder="Weight (${g.unit})"><button class="btn" onclick="addWeight()">Log</button></div>
  ${S.weights.length?`<p class="muted">Latest ${wMA().at(-1).w} ${g.unit} · 7-day avg ${r1(wMA().at(-1).ma)}</p><div class="chart"><canvas id="wchart"></canvas></div>${weighList()}`:'<p class="muted">No entries yet.</p>'}</div>
  ${goalCard()}`;
  if(S.weights.length)drawWeight()}
@@ -144,11 +144,45 @@ function dayCopyText(iso){const g=S.settings||{},entries=S.log[iso]||[],t=entrie
   L.forEach(e=>lines.push('- '+e.name+', '+dayAmt(e)+': '+fmtKcal(e.kcal)+' kcal | '+dayMacros(e.p,e.c,e.f)))});
  return lines.join('\n')}
 function copyFallback(text){const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,text.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}ta.remove();return ok}
-function copyMark(){const b=$('#daycopy');if(!b){toast('Copied');return}b.textContent='Copied';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Copy'},2000)}
-async function copyDay(){const text=dayCopyText(viewDate);let ok=false;
+function copyMark(id){const b=$('#'+(id||'daycopy'));if(!b){toast('Copied');return}b.textContent='Copied';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Copy'},2000)}
+async function copyText(text,btnId){let ok=false;
  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true}}catch(e){ok=false}
  if(!ok)ok=copyFallback(text);
- if(ok)copyMark();else toast('Could not copy.')}
+ if(ok)copyMark(btnId);else toast('Could not copy.')}
+async function copyDay(){await copyText(dayCopyText(viewDate),'daycopy')}
+function wShift(iso,n){const d=new Date(iso+'T12:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')}
+function wShort(iso){const d=new Date(iso+'T12:00'),wk=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()],mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];return wk+' '+mo+' '+d.getDate()}
+function wNum(w){return r1(+w).toFixed(1)}
+function wRows(){return (S.weights||[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d||'')&&isFinite(+x.w)&&+x.w>0).map(x=>({d:x.d,w:+x.w})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+function wWin(rows,end,n){const start=wShift(end,1-n),map={};
+ rows.forEach(x=>{if(x.d>=start&&x.d<=end)map[x.d]=x.w});
+ const ws=Object.keys(map).map(d=>map[d]);
+ if(!ws.length)return {avg:null,n:0,days:0};
+ return {avg:ws.reduce((a,b)=>a+b,0)/ws.length,n:ws.length,days:ws.length}}
+function weightCopyGoal(){const G=S.goals||{};
+ const saved=G.m1&&+G.m1.w>0?+G.m1.w:G.m6&&+G.m6.w>0?+G.m6.w:G.lt&&+G.lt.w>0?+G.lt.w:null;
+ if(saved!=null)return saved;
+ const gw=S.settings&&S.settings.gw;if(+gw>0)return +gw;
+ if(typeof c180Goal==='function')return c180Goal();
+ return null}
+function weightCopyText(iso){iso=iso||today();const u=(S.settings&&S.settings.unit)||'lb',rows=wRows(),lines=['FitCoach Weight, '+dayHead(iso)];
+ if(!rows.length){lines.push('No weigh-ins logged yet','','Recent weigh-ins (last 14 days):','None logged');return lines.join('\n')}
+ const last=rows[rows.length-1];
+ lines.push('Latest: '+wNum(last.w)+' '+u+' ('+wShort(last.d)+')');
+ const cur=wWin(rows,iso,7),prior=wWin(rows,wShift(iso,-7),7);
+ if(cur.avg==null)lines.push('7-day avg: no weigh-ins in the last 7 days | 0/7 days logged');
+ else{let avg='7-day avg: '+wNum(cur.avg)+' '+u;
+  if(prior.avg!=null){const dlt=r1(r1(cur.avg)-r1(prior.avg));avg+=' (prior 7-day: '+wNum(prior.avg)+' '+u+', '+(dlt>0?'+':'')+dlt.toFixed(1)+' '+u+')'}
+  lines.push(avg+' | '+cur.days+'/7 days logged')}
+ const goal=weightCopyGoal();
+ if(goal!=null&&isFinite(goal)&&goal>0){if(cur.avg==null)lines.push('Goal: '+wNum(goal)+' '+u);
+  else{const togo=r1(cur.avg-goal);lines.push(togo>0?'Goal: '+wNum(goal)+' '+u+' ('+wNum(togo)+' '+u+' to go on 7-day avg)':'Goal: '+wNum(goal)+' '+u+' (reached on 7-day avg)')}}
+ const from=wShift(iso,-13),recent=rows.filter(x=>x.d>=from&&x.d<=iso);
+ const list=(recent.length?recent:rows.slice(-14)).slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+ lines.push('','Recent weigh-ins (last 14 days):');
+ list.forEach(x=>lines.push('- '+wShort(x.d)+': '+wNum(x.w)+' '+u));
+ return lines.join('\n')}
+async function copyWeight(){await copyText(weightCopyText(today()),'weightcopy')}
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function shiftDay(n){const d=new Date(viewDate+'T12:00');d.setDate(d.getDate()+n);viewDate=d.toLocaleDateString('en-CA');renderFood()}
 function searchFood(){const q=$('#fq').value.toLowerCase().trim();if(!q){$('#fres').innerHTML='';return}
