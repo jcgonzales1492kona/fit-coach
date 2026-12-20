@@ -265,8 +265,24 @@ Leg Press Calf Raise|calves|i
 Cable Crunch|abs|i
 Hanging Leg Raise|abs|i
 Ab Wheel Rollout|abs|i
-Plank|abs|i`;
+Plank|abs|i
+Seated Dumbbell Shoulder Press|shoulders|c
+Low Incline Dumbbell Press|chest|c
+Neutral Grip Cable Row|back|c
+Cable Lateral Raise (single arm)|shoulders|i
+Cable Rope Triceps Pushdown|triceps|i
+Heel-Elevated Goblet Squat|quads|c
+Barbell Back Squat|quads|c
+Dumbbell Bulgarian Split Squat|quads|c
+Neutral Grip Lat Pulldown|back|c
+Chest-Supported Dumbbell Row|back|c
+Cable Face Pull|shoulders|i
+Cable Straight Bar Biceps Curl|biceps|i
+Barbell Romanian Deadlift|hamstrings|c
+Barbell Hip Thrust|glutes|c
+Dumbbell Reverse Lunge|glutes|c
+Cable Glute Kickback|glutes|i`;
 const EXERCISES=EX_RAW.split('\n').map(l=>{const[n,m,t]=l.split('|');return{name:n,muscle:m,type:t}});
 const MUSCLES=['chest','back','shoulders','biceps','triceps','quads','hamstrings','glutes','calves','abs'];
 
-const VIDEOS={"Barbell Bench Press": "ptpmRrzRtWQ", "Incline Dumbbell Press": "0f6-uCUKqgA", "Dumbbell Bench Press": "YQ2s_Y7g5Qk", "Machine Chest Press": "NwzUje3z0qY", "Cable Fly": "4mfLHnFL0Uw", "Pec Deck": "O-OBCfyh9Fw", "Push-Up": "5aRHy5ZPjwk", "Dip": "yN6Q1UI_xkE", "Pull-Up": "Hdc7Mw6BIEE", "Lat Pulldown": "O94yEoGXtBY", "Barbell Row": "axoeDmW0oAY", "Seated Cable Row": "UCXxvVItLoM", "One-Arm Dumbbell Row": "djKXLt7kv7Q", "Machine Row": "5XfV6hvcxCE", "Straight-Arm Pulldown": "G9uNaXGTJ4w", "Overhead Press": "_RlRDWO2jfg", "Seated Dumbbell Press": "HzIiNhHhhtA", "Machine Shoulder Press": "WvLMauqrnK8", "Dumbbell Lateral Raise": "4hTUCDUQaNA", "Cable Lateral Raise": "lq7eLC30b9w", "Rear Delt Fly": "qfc70k40318", "Face Pull": "cc0tasCalHg", "Barbell Curl": "-moSw0_zJ5c", "Dumbbell Curl": "iixND1P2lik", "Incline Dumbbell Curl": "aTYlqC_JacQ", "Hammer Curl": "XOEL4MgekYE", "Cable Curl": "opFVuRi_3b8", "Preacher Curl": "sxA__DoLsgo", "Triceps Pushdown": "popGXI-qs98", "Overhead Cable Extension": "1u18yJELsh0", "Skull Crusher": "8t2a93BjDec", "Back Squat": "bEv6CCg2BC8", "Front Squat": "v-mQm_droHg", "Hack Squat": "rYgNArpwE7E", "Leg Press": "B6rGDcfyPto", "Bulgarian Split Squat": "jNihW0WDIL4", "Walking Lunge": "eFWCn5iEbTU", "Leg Extension": "ljO4jkwv8wQ", "Romanian Deadlift": "_oyxCn2iSjU", "Lying Leg Curl": "n5WDXD_mpVY", "Seated Leg Curl": "Orxowest56U", "Good Morning": "f23vXjoG2e8", "Hip Thrust": "xDmFkJxPzeM", "Cable Kickback": "dJa_Nf4zdik", "Deadlift": "VL5Ab0T07e4", "Standing Calf Raise": "xLikAVQTKqc", "Cable Crunch": "6GMKPQVERzw", "Hanging Leg Raise": "7FwGZ8qY5OU"};
+const VIDEOS={"Barbell Bench Press": "ptpmRrzRtWQ", "Incline Dumbbell Press": "0f6-uCUKqgA", "Dumbbell Bench Press": "YQ2s_Y7g5Qk", "Machine Chest Press": "NwzUje3z0qY", "Cable Fly": "4mfLHnFL0Uw", "Pec Deck": "O-OBCfyh9Fw", "Push-Up": "5aRHy5ZPjwk", "Dip": "yN6Q1UI_xkE", "Pull-Up": "Hdc7Mw6BIEE", "Lat Pulldown": "O94yEoGXtBY", "Barbell Row": "axoeDmW0oAY", "Seated Cable Row": "UCXxvVItLoM", "One-Arm Dumbbell Row": "djKXLt7kv7Q", "Machine Row": "5XfV6hvcxCE", "Straight-Arm Pulldown": "G9uNaXGTJ4w", "Overhead Press": "_RlRDWO2jfg", "Seated Dumbbell Press": "HzIiNhHhhtA", "Machine Shoulder Press": "WvLMauqrnK8", "Dumbbell Lateral Raise": "4hTUCDUQaNA", "Cable Lateral Raise": "lq7eLC30b9w", "Rear Delt Fly": "qfc70k40318", "Face Pull": "cc0tasCalHg", "Barbell Curl": "-moSw0_zJ5c", "Dumbbell Curl": "iixND1P2lik", "Incline Dumbbell Curl": "aTYlqC_JacQ", "Hammer Curl": "XOEL4MgekYE", "Cable Curl": "opFVuRi_3b8", "Preacher Curl": "sxA__DoLsgo", "Triceps Pushdown": "popGXI-qs98", "Overhead Cable Extension": "1u18yJELsh0", "Skull Crusher": "8t2a93BjDec", "Back Squat": "bEv6CCg2BC8", "Front Squat": "v-mQm_droHg", "Hack Squat": "rYgNArpwE7E", "Leg Press": "B6rGDcfyPto", "Bulgarian Split Squat": "jNihW0WDIL4", "Walking Lunge": "eFWCn5iEbTU", "Leg Extension": "ljO4jkwv8wQ", "Romanian Deadlift": "_oyxCn2iSjU", "Lying Leg Curl": "n5WDXD_mpVY", "Seated Leg Curl": "Orxowest56U", "Good Morning": "f23vXjoG2e8", "Hip Thrust": "xDmFkJxPzeM", "Cable Kickback": "dJa_Nf4zdik", "Deadlift": "VL5Ab0T07e4", "Standing Calf Raise": "xLikAVQTKqc", "Cable Crunch": "6GMKPQVERzw", "Hanging Leg Raise": "7FwGZ8qY5OU", "Goblet Squat": "7-80HiXX1K8", "Seated Dumbbell Shoulder Press": "HzIiNhHhhtA", "Seated Dumbbell Overhead Press": "HzIiNhHhhtA", "Low Incline Dumbbell Press": "0f6-uCUKqgA", "Neutral Grip Cable Row": "UCXxvVItLoM", "Cable Lateral Raise (single arm)": "lq7eLC30b9w", "Single Arm Cable Lateral Raise": "lq7eLC30b9w", "Cable Rope Triceps Pushdown": "popGXI-qs98", "Heel-Elevated Goblet Squat": "7-80HiXX1K8", "Barbell Back Squat": "bEv6CCg2BC8", "Dumbbell Bulgarian Split Squat": "jNihW0WDIL4", "Neutral Grip Lat Pulldown": "O94yEoGXtBY", "Cable Face Pull": "cc0tasCalHg", "Cable Straight Bar Biceps Curl": "opFVuRi_3b8", "Barbell Romanian Deadlift": "_oyxCn2iSjU", "Barbell Hip Thrust": "xDmFkJxPzeM", "Dumbbell Reverse Lunge": "eFWCn5iEbTU", "Cable Glute Kickback": "dJa_Nf4zdik"};

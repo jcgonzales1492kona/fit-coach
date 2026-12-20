@@ -25,15 +25,59 @@ let MIGRATE_SAVE=false;
 const LIB=()=>{const seen=new Set(EXERCISES.map(e=>e.name));return[...EXERCISES,...planEx().filter(e=>!seen.has(e.name)&&seen.add(e.name)),...S.customEx]};
 const COARSE={chest:['Chest','Front Delts','Triceps'],back:['Lats','Upper Back','Biceps'],shoulders:['Side Delts','Front Delts'],biceps:['Biceps','Forearms'],triceps:['Triceps'],quads:['Quads','Glutes'],hamstrings:['Hamstrings','Glutes'],glutes:['Glutes','Hamstrings'],calves:['Calves'],abs:['Abs']};
 const musOf=e=>e.muscles||COARSE[e.muscle]||[e.muscle];
-const nSets=(e,w)=>e.reps?e.reps.length:setsFor(w,e.type);
-const repRange=e=>{const v=e.reps.flatMap(r=>r.split('-').map(Number));return[Math.min(...v),Math.max(...v)]};
-const repT=(e,si,sg)=>e.reps?(+String(e.reps[Math.min(si,e.reps.length-1)]).split('-')[0]):sg.r;
+const DEC29_NAME='Dec 29 Hypertrophy Block (Upper/Lower)';
+const PHASES=[['w1','Week 1'],['w2','Week 2'],['w36','Weeks 3-6'],['dl','Week 7 Deload']];
+const isDec29=()=>!!(S.meso&&S.meso.split===DEC29_NAME);
+function phaseKey(){const p=S.progPhase||(S.meso&&S.meso.phase)||'w1';return PHASES.some(x=>x[0]===p)?p:'w1'}
+function phaseLabel(){return (PHASES.find(x=>x[0]===phaseKey())||PHASES[0])[1]}
+function dec29Ex(name,muscle,type,equip,uni,reps,rest){return{name,muscle,type,equip,uni:!!uni,reps:[reps],rest}}
+function dec29Plan(){return{name:DEC29_NAME,schedule:['Rest','Upper A','Rest','Lower A','Rest','Upper B','Lower B'],schedule2:['Upper A','Lower A','Rest','Upper B','Lower B','Rest','Rest'],days:[
+ {name:'Upper A: Push Focus',mins:45,ex:[
+  dec29Ex('Barbell Bench Press','chest','c','barbell',0,'6-10',150),
+  dec29Ex('Seated Dumbbell Shoulder Press','shoulders','c','dumbbell',0,'8-12',120),
+  dec29Ex('Low Incline Dumbbell Press','chest','c','dumbbell',0,'8-12',90),
+  dec29Ex('Neutral Grip Cable Row','back','c','cable',0,'8-12',90),
+  dec29Ex('Cable Lateral Raise (single arm)','shoulders','i','cable',1,'12-20',60),
+  dec29Ex('Cable Rope Triceps Pushdown','triceps','i','cable',0,'10-15',60)]},
+ {name:'Lower A: Quad Focus',mins:50,ex:[
+  dec29Ex('Heel-Elevated Goblet Squat','quads','c','dumbbell',0,'8-12',120),
+  dec29Ex('Barbell Back Squat','quads','c','barbell',0,'6-10',150),
+  dec29Ex('Dumbbell Bulgarian Split Squat','quads','c','dumbbell',1,'8-12/leg',90),
+  dec29Ex('Leg Extension','quads','i','machine',0,'10-15',60),
+  dec29Ex('Seated Leg Curl','hamstrings','i','machine',0,'10-15',60),
+  dec29Ex('Standing Calf Raise','calves','i','barbell',0,'10-15',60)]},
+ {name:'Upper B: Pull Focus',mins:45,ex:[
+  dec29Ex('Neutral Grip Lat Pulldown','back','c','cable',0,'8-12',120),
+  dec29Ex('Chest-Supported Dumbbell Row','back','c','dumbbell',0,'8-12',120),
+  dec29Ex('One-Arm Dumbbell Row','back','c','dumbbell',1,'10-12/side',90),
+  dec29Ex('Incline Dumbbell Press','chest','c','dumbbell',0,'8-12',90),
+  dec29Ex('Cable Face Pull','shoulders','i','cable',0,'12-20',60),
+  dec29Ex('Cable Straight Bar Biceps Curl','biceps','i','cable',0,'10-15',60)]},
+ {name:'Lower B: Glute and Hamstring Focus',mins:50,ex:[
+  dec29Ex('Barbell Romanian Deadlift','hamstrings','c','barbell',0,'8-12',150),
+  dec29Ex('Barbell Hip Thrust','glutes','c','barbell',0,'8-12',120),
+  dec29Ex('Dumbbell Reverse Lunge','glutes','c','dumbbell',1,'8-12/leg',90),
+  dec29Ex('Lying Leg Curl','hamstrings','i','machine',0,'10-15',60),
+  dec29Ex('Cable Glute Kickback','glutes','i','cable',1,'12-15/leg',60),
+  dec29Ex('Cable Crunch','abs','i','cable',0,'10-15',60)]}]}}
+function applyDec29(keepDay){const P=dec29Plan(),day=keepDay&&S.meso?S.meso.day:0;S.myPlan=P;S.progPhase=S.progPhase||'w1';
+ S.meso={program:1,split:P.name,goal:'hypertrophy',schedule:phaseKey()==='w1'?P.schedule:P.schedule2,plan:structuredClone(P.days),week:phaseKey()==='w1'?0:phaseKey()==='w2'?1:phaseKey()==='dl'?6:2,day:Math.min(day,P.days.length-1),start:(S.meso&&S.meso.start)||today(),phase:phaseKey()}}
+function setPhase(p){if(!PHASES.some(x=>x[0]===p))return;S.progPhase=p;if(S.meso&&isDec29()){S.meso.phase=p;S.meso.week=p==='w1'?0:p==='w2'?1:p==='dl'?6:2;S.meso.schedule=p==='w1'?S.myPlan.schedule:S.myPlan.schedule2;
+  if(S.active&&S.active.sets&&S.active.sets.every(rows=>rows.every(s=>s&&s.pre&&!s.done))){const day=S.meso.plan[S.meso.day];S.active.sets=day.ex.map(e=>seedSets(e,S.meso.week,day.name))}}
+ if(S.active)S.active.key=S.meso.week+'-'+S.meso.day;
+ save();renderWorkout()}
+function nSets(e,w){if(isDec29()&&e&&(e.rest||e.reps)){const p=phaseKey();if(p==='w1'||p==='w2')return 2;if(p==='dl')return e.type==='c'?2:1;return e.type==='c'?3:3}return e.reps?e.reps.length:setsFor(w,e.type)}
+function dayOnSched(day,slot){return !!day&&!!slot&&slot!=='Rest'&&(day.name===slot||day.name.startsWith(slot+':')||day.name.startsWith(slot+' '))}
+function setsLabel(e){if(!isDec29())return '';const p=phaseKey();if(p==='w1'||p==='w2')return '2 sets';if(p==='dl')return (e.type==='c'?2:1)+' set'+(e.type==='c'?'s':'');return e.type==='c'?'3 sets':'2-3 sets'}
+function repBits(e){const raw=Array.isArray(e&&e.reps)?e.reps.join(' '):String((e&& (e.repRange||e.reps))||'');const m=raw.match(/(\d+)\s*-\s*(\d+)/);return m?[+m[1],+m[2]]:null}
+const repRange=e=>{const b=repBits(e);if(b)return b;const v=(e.reps||[]).flatMap(r=>String(r).split('-').map(Number)).filter(n=>n>0);return v.length?[Math.min(...v),Math.max(...v)]:[8,12]};
+const repT=(e,si,sg)=>{const b=repBits(e);if(b)return b[0];return e.reps?(+String(e.reps[Math.min(si,e.reps.length-1)]).split('-')[0]):sg.r};
 const isProg=()=>S.meso&&S.meso.program;
 const planEx=()=>S.myPlan?S.myPlan.days.flatMap(d=>d.ex.map(({reps,...e})=>e)):[];
 function schedFix(P){if(!P||!Array.isArray(P.days))return false;const key=n=>{const s=String(n||'').toLowerCase();if(/booty/.test(s))return 'booty';if(/\bpush\b/.test(s))return 'push';if(/\bpull\b/.test(s))return 'pull';if(/\blegs\b/.test(s))return 'legs';return ''};
  const days=P.days.filter(d=>d&&key(d.name)!=='booty'),by=k=>days.find(d=>key(d.name)===k),push=by('push'),pull=by('pull'),legs=by('legs');if(!push||!pull||!legs)return false;
  P.days=days;P.schedule=['Rest','Rest','Rest',push.name,pull.name,legs.name,'Cond'];return true}
-function loadProgram(){const P=S.myPlan;if(!P)return;schedFix(P);S.meso={program:1,split:P.name,goal:'hypertrophy',schedule:P.schedule,plan:structuredClone(P.days),week:0,day:0,start:today()};S.active=null;save();closeModal();renderWorkout()}
+function loadProgram(){const P=S.myPlan;if(!P)return;if(P.name===DEC29_NAME){S.progPhase=S.progPhase||'w1';applyDec29();S.active=null;save();closeModal();renderWorkout();return}schedFix(P);S.meso={program:1,split:P.name,goal:'hypertrophy',schedule:P.schedule,plan:structuredClone(P.days),week:0,day:0,start:today()};S.active=null;save();closeModal();renderWorkout()}
 function exportProgram(){const P=S.meso&&S.meso.program?{name:S.meso.split,schedule:S.meso.schedule,days:S.meso.plan}:S.myPlan;if(!P){alert('No saved program to export.');return}
  const out={type:'fitcoach-program',version:1,name:P.name,schedule:P.schedule,days:P.days.map(d=>({name:d.name,mins:d.mins,ex:d.ex.map(e=>({...e,video:(S.demoOv||{})[e.name]||e.video||(VIDEOS[e.name]?'https://www.youtube.com/watch?v='+VIDEOS[e.name]:'')}))}))};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download=(P.name||'program').replace(/[^\w-]+/g,'-')+'.json';a.click()}
@@ -234,16 +278,18 @@ const setPair=s=>`${numField(s.w)===''?'–':numField(s.w)}×${numField(s.r)==='
 function seedSets(e,week,dayName){const P=repeatSets(dayName,e);if(P)return P.sets.map(p=>({w:numField(p.w),r:numField(p.r),rir:'',done:false,pre:true}));const sg=suggest(e);return Array.from({length:nSets(e,week)},(_,si)=>({w:sg.w,r:repT(e,si,sg),rir:'',done:false,pre:true}))}
 function plannedSets(e,week,dayName){const P=repeatSets(dayName,e);return P?P.sets.length:nSets(e,week)}
 function shortWhen(iso){if(!iso)return '';const d=new Date(iso+'T12:00');return isNaN(+d)?String(iso):d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
-function sugLine(e,dayName){const P=repeatSets(dayName,e);if(P){const when=P.date?' ('+esc(shortWhen(P.date))+')':'';return `Last ${esc(dayName)}${when}: ${P.sets.map(setPair).join(', ')}. Filled in from that workout. Adjust, then check off. · RIR ${curRIR()}`}return `${suggest(e).txt} · RIR ${curRIR()}`}
-function exHint(e,dayName,n,sg){const P=repeatSets(dayName,e);if(P)return `${P.sets.length} set${P.sets.length===1?'':'s'} · last time ${P.sets.map(setPair).join(', ')}`;return `${e.reps?e.reps.join(' / ')+' reps':n+' sets × '+sg.r+' reps'}${sg.w!==''?' · '+sg.w+' '+S.settings.unit:''}`}
+function sugLine(e,dayName){const P=repeatSets(dayName,e);if(P){const when=P.date?' ('+esc(shortWhen(P.date))+')':'';return `Last ${esc(dayName)}${when}: ${P.sets.map(setPair).join(', ')}. Filled in from that workout. Adjust, then check off. · RIR ${rirShow(e)}`}return `${suggest(e).txt} · RIR ${rirShow(e)}`}
+function exHint(e,dayName,n,sg){const P=repeatSets(dayName,e);if(P)return `${P.sets.length} set${P.sets.length===1?'':'s'} · last time ${P.sets.map(setPair).join(', ')}`;
+ if(isDec29()){const rr=(e.reps&&e.reps[0])||'';return `${setsLabel(e)} · ${/\/(leg|side)/.test(rr)?rr:rr+' reps'} · RIR ${rirShow(e)}${e.rest?' · '+e.rest+'s rest':''}`}
+ return `${e.reps?e.reps.join(' / ')+' reps':n+' sets × '+sg.r+' reps'}${sg.w!==''?' · '+sg.w+' '+S.settings.unit:''}`}
 function fillRepeatSets(){if(typeof KP!=='undefined'&&KP)return;const A=act();if(!A||!S.meso)return;const day=S.meso.plan[S.meso.day],week=S.meso.week;let ch=false;
  day.ex.forEach((e,ei)=>{const rows=A.sets[ei]||[];if(rows.length!==nSets(e,week)||!rows.every(s=>s&&s.pre&&!s.done))return;const P=repeatSets(day.name,e);if(!P)return;const sg=suggest(e);
   if(!rows.every((s,si)=>(s.w===''||s.w==null||s.w===sg.w)&&(s.r===''||s.r==null||s.r===repT(e,si,sg))))return;
   const next=seedSets(e,week,day.name);if(rows.length===next.length&&rows.every((s,i)=>s.w===next[i].w&&s.r===next[i].r))return;A.sets[ei]=next;ch=true});
  if(ch)save()}
 /* ---- equipment / plates ---- */
-const BARBELL=new Set(['Barbell Bench Press','Incline Barbell Press','Close-Grip Bench Press','Barbell Row','Overhead Press','Barbell Curl','Back Squat','Front Squat','Romanian Deadlift','Stiff-Leg Deadlift','Good Morning','Hip Thrust','Glute Bridge','Deadlift']);
-const UNI=new Set(['One-Arm Dumbbell Row','Bulgarian Split Squat','Walking Lunge','Step-Up','Cable Kickback','Cable Lateral Raise']);
+const BARBELL=new Set(['Barbell Bench Press','Incline Barbell Press','Close-Grip Bench Press','Barbell Row','Overhead Press','Barbell Curl','Back Squat','Front Squat','Romanian Deadlift','Stiff-Leg Deadlift','Good Morning','Hip Thrust','Glute Bridge','Deadlift','Barbell Back Squat','Barbell Romanian Deadlift','Barbell Hip Thrust','Standing Calf Raise']);
+const UNI=new Set(['One-Arm Dumbbell Row','Bulgarian Split Squat','Walking Lunge','Step-Up','Cable Kickback','Cable Lateral Raise','Cable Lateral Raise (single arm)','Dumbbell Bulgarian Split Squat','Dumbbell Reverse Lunge','Cable Glute Kickback']);
 const isBar=e=>e.equip?e.equip==='barbell':BARBELL.has(e.name);
 const isUni=e=>e.uni!==undefined?!!e.uni:UNI.has(e.name);
 const PLATE_SETS={lb:[45,35,25,10,5,2.5,1.25],kg:[25,20,15,10,5,2.5,1.25]};
@@ -280,7 +326,8 @@ function suggest(ex){const L=lastSets(ex.name),g=GOALS[S.meso.goal],[lo,hi]=ex.r
 const thumb=e=>vidId(e)?`<img src="https://i.ytimg.com/vi/${vidId(e)}/mqdefault.jpg" alt="" loading="lazy">`:`<span>${esc(e.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2))}</span>`;
 const thumbLink=(e,cls='th')=>`<a class="${cls}" href="${esc(demoUrl(e))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${thumb(e)}<i>▶</i></a>`;
 const nameLink=e=>`<a class="nm" href="${esc(demoUrl(e))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(e.name)}</a>`;
-const curRIR=()=>isProg()?2:S.meso.week>=WEEKS?DELOAD_RIR:RIR[S.meso.week];
+function rirShow(e){if(isDec29()){const p=phaseKey();if(p==='w1')return '3';if(p==='w2')return '2';if(p==='dl')return '3-4';return e&&e.type==='i'?'0-1':'1-2'}return String(curRIR(e))}
+function curRIR(e){if(isDec29()){const p=phaseKey();if(p==='w1')return 3;if(p==='w2')return 2;if(p==='dl')return 3;return e&&e.type==='i'?1:2}return isProg()?2:S.meso.week>=WEEKS?DELOAD_RIR:RIR[S.meso.week]}
 
 /* ---- active workout state (persisted) ---- */
 function act(){const M=S.meso,key=M.week+'-'+M.day;if(!S.active||S.active.key!==key)return null;return S.active}
@@ -294,10 +341,11 @@ function renderWorkout(){const M=S.meso;
  act()&&!showOv?renderActive():renderOverview()}
 function renderOverview(){const M=S.meso,day=M.plan[M.day],deload=M.week>=WEEKS&&!isProg(),sets=day.ex.map(e=>plannedSets(e,M.week,day.name)),tot=sets.reduce((a,b)=>a+b,0);
  const mins=day.mins||Math.round(tot*(S.settings.rest+45)/60+5),mus={},hits={};day.ex.forEach((e,i)=>musOf(e).forEach((m,k)=>{(mus[m]||={n:0,s:0});mus[m].n++;mus[m].s+=sets[i]*(k?0.5:1);hits[m]=Math.max(hits[m]||0,k?0.5:1)}));
- $('#workout').innerHTML=`<div class="ovh"><small class="muted">${M.split} · ${isProg()?'Your plan':GOALS[M.goal].label} · Week ${M.week+1}${deload?' (Deload)':''}</small>
+ $('#workout').innerHTML=`<div class="ovh"><small class="muted">${M.split} · ${isProg()?'Your plan':GOALS[M.goal].label} · ${isDec29()?phaseLabel():'Week '+(M.week+1)+(deload?' (Deload)':'')}</small>
  <div class="ovt"><h2>${day.name}</h2><select onchange="jumpDay(this.value)">${M.plan.map((d,i)=>`<option value="${i}" ${i===M.day?'selected':''}>${d.name}</option>`).join('')}</select></div>
- <div class="meta"><span>⏱ ~${mins} min</span><span>${day.ex.length} exercises</span><span>${tot} sets</span><span>RIR ${curRIR()}</span></div></div>
- ${isProg()?`<div class="weeks sched">${M.schedule.map((d,i)=>`<span class="${d===day.name?'cur':d==='Rest'?'':'done'}">${['M','T','W','T','F','S','S'][i]}<br>${esc(d)}</span>`).join('')}</div><p class="muted">Thu Push, Fri Pull, Sat Legs. Sunday is conditioning. Mon to Wed are rest and walks.</p>`:''}<div class="weeks" ${isProg()?'hidden':''}>${Array.from({length:WEEKS+1},(_,i)=>`<span class="${i<M.week?'done':i===M.week?'cur':''}">W${i+1}${i===WEEKS?'D':''}</span>`).join('')}</div>
+ <div class="meta"><span>⏱ ~${mins} min</span><span>${day.ex.length} exercises</span><span>${tot} sets</span><span>RIR ${isDec29()?(phaseKey()==='w36'?'1-2 / 0-1':rirShow()):rirShow()}</span></div></div>
+ ${isDec29()?`<div class="chips" id="phases">${PHASES.map(([k,l])=>`<button type="button" class="chip ${phaseKey()===k?'on':''}" onclick="setPhase('${k}')">${l}</button>`).join('')}</div><p class="muted">Double progression: when all sets hit the top of the rep range at target RIR, add 2.5 to 5 lb.</p><p class="muted">Pending clinic clearance. Planned start Tue Dec 29.</p>`:''}
+ ${isProg()?`<div class="weeks sched">${(isDec29()?(phaseKey()==='w1'?S.myPlan.schedule:S.myPlan.schedule2):M.schedule).map((d,i)=>`<span class="${dayOnSched(day,d)||d===day.name?'cur':d==='Rest'?'':'done'}">${['M','T','W','T','F','S','S'][i]}<br>${esc(d)}</span>`).join('')}</div><p class="muted">${isDec29()?(phaseKey()==='w1'?'Week 1 from Tue Dec 29: Tue Upper A, Thu Lower A, Sat Upper B, Sun Lower B.':'Week 2 on: Mon Upper A, Tue Lower A, Thu Upper B, Fri Lower B. Fallback: Tue, Thu, Sat, Sun.'):'Thu Push, Fri Pull, Sat Legs. Sunday is conditioning. Mon to Wed are rest and walks.'}</p>`:''}<div class="weeks" ${isProg()?'hidden':''}>${Array.from({length:WEEKS+1},(_,i)=>`<span class="${i<M.week?'done':i===M.week?'cur':''}">W${i+1}${i===WEEKS?'D':''}</span>`).join('')}</div>
  <h4>Target muscles</h4><div class="mcar">${Object.entries(mus).sort((a,b)=>b[1].s-a[1].s).map(([m,v])=>`<div class="mc">${bodySVG(VIEW_OF(m),{[m]:1},CROP[m],'mcfig')}<div><b>${m}</b><small>${v.n} exercise${v.n>1?'s':''}</small><small>${v.s} sets</small></div></div>`).join('')}</div>
  <div class="card fullmap">${bodySVG('front',hits)}${bodySVG('back',hits)}<div class="legend"><span><i class="p"></i>Primary</span><span><i class="s"></i>Secondary</span></div></div>
  <h4>Exercises</h4><div class="card flat">${day.ex.map((e,i)=>{const sg=suggest(e);return `<div class="exrow">${thumbLink(e)}<div class="grow">${nameLink(e)}<small>${exHint(e,day.name,sets[i],sg)}</small>${musOf(e).map((m,k)=>`<span class="mtag ${k?'':'pri'}">${m}</span>`).join(' ')} <button class="edl" onclick="editDemo(decodeURIComponent('${encN(e.name)}'))">✎ Demo link</button></div><button class="link" onclick="swapEx(${i})">⇄</button></div>`}).join('')}</div>
@@ -313,12 +361,12 @@ function renderActive(){fillRepeatSets();const M=S.meso,A=act(),day=M.plan[M.day
   <div class="sug">${sugLine(e,day.name)}</div>
   <div class="stbl"><div class="sh"><span>Set</span><span>Previous</span><span>${uL}${uni?'/Side':''}</span><span>Reps${uni?'/Side':''}</span><span>RIR</span><span></span></div>
   ${ds.map((s,si)=>{const p=L&&L.sets[si];return `<div class="sr ${s.done?'ok':''}"><span>${si+1}</span><span class="prev">${p?setPair(p):'–'}</span>
-   ${['w','r','rir'].map(k=>`<button class="cell ${k==='rir'?'small':''} ${s.pre&&k!=='rir'?'pre':''} ${KP&&KP.ei===ci&&KP.si===si&&KP.k===k?'edit':''}" onclick="openKP(${ci},${si},'${k}')">${s[k]===''?(k==='rir'?curRIR():'–'):s[k]}</button>`).join('')}
+   ${['w','r','rir'].map(k=>`<button class="cell ${k==='rir'?'small':''} ${s.pre&&k!=='rir'?'pre':''} ${KP&&KP.ei===ci&&KP.si===si&&KP.k===k?'edit':''}" onclick="openKP(${ci},${si},'${k}')">${s[k]===''?(k==='rir'?curRIR(e):'–'):s[k]}</button>`).join('')}
    <button class="ckb" onclick="toggleSet(${ci},${si})">${s.done?'✓':''}</button></div>`}).join('')}</div>
   <div class="inl"><button class="link" onclick="S.active.sets[${ci}].push({...S.active.sets[${ci}].at(-1),done:false});save();renderWorkout()">+ Add set</button><span class="grow"></span>${ci<day.ex.length-1?`<button class="btn sec sm" onclick="S.active.cur++;save();renderWorkout()">Next exercise ›</button>`:''}</div>
  </div>`;tickRest()}
 let showOv=false;
-function toggleSet(ei,si){const s=S.active.sets[ei][si];s.done=!s.done;if(s.done){s.pre=false;if(s.rir==='')s.rir=curRIR();startRest()}closeKP(false);save();renderWorkout()}
+function toggleSet(ei,si){const e=S.meso.plan[S.meso.day].ex[ei],s=S.active.sets[ei][si];s.done=!s.done;if(s.done){s.pre=false;if(s.rir==='')s.rir=curRIR(e);startRest(e.rest||S.settings.rest)}closeKP(false);save();renderWorkout()}
 function jumpDay(i){S.meso.day=+i;save();renderWorkout()}
 
 /* ---- keypad ---- */
@@ -353,7 +401,7 @@ function restModal(){const left=restEnd?Math.max(0,Math.round((restEnd-Date.now(
 function swapEx(ei){const e=S.meso.plan[S.meso.day].ex[ei],L=LIB();
  modal(`<h3>Swap ${esc(e.name)}</h3><p class="muted">${esc(e.name)} · ${demoLink(e)}</p>${L.map((o,i)=>o.muscle===e.muscle&&o.name!==e.name?`<div class="row tap" onclick="doSwap(${ei},${i})"><div class="inl">${thumbLink(o)}<div><b>${esc(o.name)}</b><small>${o.type==='c'?'compound':'isolation'}${o.custom?' · custom':''}</small></div></div>${demoLink(o)}</div>`:'').join('')}
  <button class="link" onclick="customExForm('${e.muscle}',${ei})">+ Add custom exercise</button>`)}
-function doSwap(ei,i){const o=LIB()[i],day=S.meso.plan[S.meso.day],old=day.ex[ei];day.ex[ei]={...o,...(old.reps?{reps:old.reps}:{})};
+function doSwap(ei,i){const o=LIB()[i],day=S.meso.plan[S.meso.day],old=day.ex[ei];day.ex[ei]={...o,...(old.reps?{reps:old.reps}:{}),...(old.rest?{rest:old.rest}:{}),...(old.equip?{equip:old.equip}:{}),...(old.uni!==undefined?{uni:old.uni}:{})};
  if(act())S.active.sets[ei]=seedSets(day.ex[ei],S.meso.week,day.name);save();closeModal();renderWorkout()}
 function customExForm(mu='chest',ei=-1){modal(`<h3>Custom exercise</h3><label>Name<input id="xn"></label>
  <label>Muscle group<select id="xm">${MUSCLES.map(m=>`<option ${m===mu?'selected':''}>${m}</option>`).join('')}</select></label>
@@ -376,10 +424,10 @@ function deleteSession(i){if(!confirm('Delete this workout from your history? Ch
  toast('Workout deleted',5000,'Undo',()=>{S.sessions.splice(i,0,rm);save();renderCur()})}
 function renderCur(){const t=location.hash.slice(1)||'food';const fn={food:renderFood,c180:typeof renderC180==='function'?renderC180:null,recipes:typeof renderRecipes==='function'?renderRecipes:null,workout:renderWorkout,cond:renderCond,progress:renderProgress,settings:renderSettings}[t]||renderFood;fn()}
 function finishWorkout(){const M=S.meso,A=act(),day=M.plan[M.day],sets=[];
- day.ex.forEach((e,ei)=>(A.sets[ei]||[]).forEach(s=>{if(s.done&&s.w!==''&&s.r!=='')sets.push({ex:e.name,...(e.id?{id:e.id}:{}),muscle:e.muscle,w:+s.w,r:+s.r,rir:+(s.rir===''?curRIR():s.rir)})}));
+ day.ex.forEach((e,ei)=>(A.sets[ei]||[]).forEach(s=>{if(s.done&&s.w!==''&&s.r!=='')sets.push({ex:e.name,...(e.id?{id:e.id}:{}),muscle:e.muscle,w:+s.w,r:+s.r,rir:+(s.rir===''?curRIR(e):s.rir)})}));
  if(!sets.length){alert('Check off at least one set first.');return}
  if(!confirm(`Finish workout with ${sets.length} sets?`))return;
- const prev=S.sessions.slice();S.sessions.push({date:today(),week:M.week,day:day.name,sets});S.active=null;restEnd=0;closeKP(false);M.day++;if(M.day>=M.plan.length){M.day=0;M.week++;if(M.week>WEEKS&&!isProg()){alert('Mesocycle complete! Generate a new one.');S.meso=null}}
+ const prev=S.sessions.slice();S.sessions.push({date:today(),week:M.week,day:day.name,sets});S.active=null;restEnd=0;closeKP(false);M.day++;if(M.day>=M.plan.length){M.day=0;if(!isDec29()){M.week++;if(M.week>WEEKS&&!isProg()){alert('Mesocycle complete! Generate a new one.');S.meso=null}}}
  save();renderWorkout();window.scrollTo(0,0);doneSummary(day.name,sets,prev)}
 
 /* ---------- progress ---------- */
@@ -436,7 +484,12 @@ function schedMigrate(){S.mig||={};if(S.mig.schedThu)return;
    const ni=holder.days.findIndex(d=>d.name===(activeName||prev));S.meso.day=ni>=0?ni:0;
    if(S.active){if(ni<0||key(activeName)==='booty')S.active=null;else S.active.key=S.meso.week+'-'+ni}}}
  S.mig.schedThu=1;save()}
-mealMigrate();slotMigrate();schedMigrate();
+function progDec29Migrate(){S.mig||={};if(S.mig.progDec29)return;
+ const sessions=JSON.stringify(S.sessions||null),log=JSON.stringify(S.log||null),weights=JSON.stringify(S.weights||null),settings=JSON.stringify(S.settings||null),meals=JSON.stringify(S.meals||null),c180=JSON.stringify(S.c180||null),h50=JSON.stringify(S.holiday50||null);
+ S.progPhase='w1';applyDec29();S.active=null;S.mig.progDec29=1;
+ if(JSON.stringify(S.sessions||null)!==sessions||JSON.stringify(S.log||null)!==log||JSON.stringify(S.weights||null)!==weights||JSON.stringify(S.settings||null)!==settings||JSON.stringify(S.meals||null)!==meals||JSON.stringify(S.c180||null)!==c180||JSON.stringify(S.holiday50||null)!==h50)return;
+ save()}
+mealMigrate();slotMigrate();schedMigrate();progDec29Migrate();
 startupStorage();show((location.hash.slice(1)in{food:1,c180:1,recipes:1,workout:1,cond:1,progress:1,settings:1})?location.hash.slice(1):'food');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 
