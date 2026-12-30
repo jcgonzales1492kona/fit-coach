@@ -109,7 +109,8 @@ const MEAL_COURSE_NAME={
  'cheese danish':'breakfast',
  'bacon, egg & cheese with chipotle mayo':'breakfast',
  'the gaelic chicken':'lunch',
- 'homemade chicken hummus flatbread plate':'dinner'};
+ 'homemade chicken hummus flatbread plate':'dinner',
+ 'chicken bacon ranch fried rice':'lunch'};
 /* Card calories and protein. Carbs and fat are estimates from the foods above.
    Mash ingredients are 1,120 g of the about 1,560 g batch. The rest is not in this meal. Spices are omitted. */
 const MEAL_MASH={name:'Chicken + Gravy Protein Mash Bowls',course:'dinner',servings:4,cook:{kcal:530,p:56},
@@ -216,7 +217,10 @@ const MEAL_GAELIC={name:'The Gaelic Chicken',course:'lunch',servings:1,
 const MEAL_FLATBREAD={name:'Homemade Chicken Hummus Flatbread Plate',course:'dinner',servings:1,
  items:[['Chicken breast, cooked',140],['Pita bread, white',50],['Hummus',30],['Broccoli',150],['Tomato',50],['Potato, baked',75],['Olive oil',4]],
  note:'1 serving: 140 g cooked chicken breast, 50 g pita bread, 30 g hummus, 150 g broccoli, 50 g tomatoes, 75 g roasted potato, and 4 g olive oil. 583 kcal, 56.8 g protein, 59.7 g carbs, 13.3 g fat.'};
-function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS,...MEAL_CAFE,MEAL_GAELIC,MEAL_FLATBREAD]}
+const MEAL_CBR_RICE={name:'Chicken Bacon Ranch Fried Rice',course:'lunch',servings:1,
+ items:[['Chicken Bacon Ranch Fried Rice',100]],
+ note:'One serving (recipe makes 5): rice, ranch-seasoned chicken, bacon, and about 50 g jalapeno ranch. Published Stealth Health macros: 500 kcal, 42 g protein, 49 g carbs, 17 g fat. The recipe does not publish a serving weight, so this logs 100 g as one serving.'};
+function mealShipped(){return [MEAL_SEED,...MEAL_SEEDS,MEAL_BURRITO,...MEAL_BREAKFAST,MEAL_MASH,MEAL_CHILI,MEAL_MAC,MEAL_MAC_SLOW,MEAL_POPPER,MEAL_BERRY_OATS,MEAL_WF_LUNCH,MEAL_CFA,MEAL_GRANOLA_BOWL,MEAL_PB_BERRY,MEAL_SMOOTHIE,MEAL_SHEET_BOWL,...MEAL_DINNERS,MEAL_EGG_BURRITO,...MEAL_WENDYS,...MEAL_CAFE,MEAL_GAELIC,MEAL_FLATBREAD,MEAL_CBR_RICE]}
 /* Exact name only. High-Protein Baked Ziti stays. Logged entries keep their saved numbers. */
 function mealDropPlainZiti(){if(S.mig.mealDropPlainZiti)return;const next=S.meals.filter(m=>(m.name||'').trim().toLowerCase()!=='baked ziti');
  if(next.length!==S.meals.length)S.meals=next;S.mig.mealDropPlainZiti=1;save()}
